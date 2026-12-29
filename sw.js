@@ -3,7 +3,7 @@
  * 앱 셸(HTML·매니페스트·아이콘)은 설치 시 미리 캐싱해 비행기 모드에서도 열립니다.
  * Open-Meteo 날씨 요청은 캐시하지 않고 네트워크로 바로 보냅니다.
  */
-var CACHE_VERSION = "noji-shell-v1";
+var CACHE_VERSION = "noji-shell-v2";
 var APP_SHELL = [
   "./",
   "./index.html",
