@@ -1,0 +1,2660 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>노지캠핑</title>
+<meta name="description" content="강원·경기 노지 캠핑 14곳 정보와 날짜별 실시간 날씨, 내 스팟 기록장, 장비 체크리스트를 한 화면에 담은 무료 웹앱">
+<meta name="theme-color" content="#223A2E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="노지캠핑">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<style>
+/*
+  세 가지 콘셉트:
+  1. 숲속 노지의 등고선 지도(Topographic field map) — 캔버스 천(#F2EFE6) 위 소나무 숲 딥 파인(#223A2E) 등고선과
+     나침반 눈금, 모닥불 앰버(#D96B27) 핀. 캠핑장 등고선 지도 한 장을 펼쳐 놓은 수첩.
+  2. 모닥불 앞 캠프파이어 의자(Campfire ring) — 까만 밤하늘 아래 장작·불똥·소나무 실루엣만 크게.
+  3. 철제 캠핑 장비함(Gear box) — 라벨 스티커와 각인이 빽빽한 알루미늄 상자.
+
+  선택: 1번 — 숲속 노지의 등고선 지도. 스팟마다 좌표 도장과 지역 핀, 배지가 지도 범례처럼 읽히고,
+  밤에는 같은 지도를 등불 켠 톤(밤하늘 #0F1714 · 카드 #18251F · 모닥불 빛 #F08A42)으로 뒤집는다.
+  바탕은 캔버스색 종이(#F2EFE6)와 그 위에 옅게 흐르는 등고선, 카드는 한 겹 뜬 종이(#FBF9F2).
+*/
+
+:root {
+  color-scheme: light dark;
+  --bg: #F2EFE6;
+  --bg-2: #E9E4D5;
+  --surface: #FBF9F2;
+  --surface-2: #ECE6D7;
+  --ink: #1B241E;
+  --ink-muted: #55645A;
+  --line: #D5CDB9;
+  --line-strong: #B5AB92;
+  --pine: #223A2E;
+  --pine-2: #2E4A3B;
+  --pine-soft: #3E5A49;
+  --on-pine: #F7F3E6;
+  --on-pine-muted: #CBD8CD;
+  --hero-1: #2B4939;
+  --hero-2: #1C3126;
+  --ember: #D96B27;
+  --ember-text: #A8480F;
+  --ember-soft: #F8E3D1;
+  --on-ember: #1F1305;
+  --ok: #1C6B45;
+  --ok-soft: #DCEEE2;
+  --danger: #A4261D;
+  --danger-soft: #F7DDD8;
+  --danger-solid: #A4261D;
+  --on-danger-solid: #FFFFFF;
+  --chip-on-bg: #223A2E;
+  --chip-on-ink: #F5F1E4;
+  --cloud-fill: #E6EBE3;
+  --icon-ink: #3E5A49;
+  --cold: #1D6FA3;
+  --toast-bg: #223A2E;
+  --toast-ink: #F7F3E6;
+  --shadow: 0 1px 2px rgba(34,58,46,.06), 0 8px 24px -12px rgba(34,58,46,.20);
+  --contour: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420'%3E%3Cg fill='none' stroke='%23223A2E' stroke-opacity='.07' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M-20 55 C 50 25 110 85 185 68 S 315 18 440 52'/%3E%3Cpath d='M-20 110 C 60 85 120 135 200 118 S 330 78 440 110'/%3E%3Cpath d='M-20 170 C 70 140 130 190 220 172 S 340 130 440 165'/%3E%3Cpath d='M-20 235 C 55 205 140 255 210 233 S 340 198 440 228'/%3E%3Cpath d='M-20 300 C 80 270 150 320 240 298 S 350 262 440 295'/%3E%3Cpath d='M-20 368 C 60 345 150 390 230 370 S 350 335 440 365'/%3E%3Cpath d='M-20 420 C 80 400 170 435 250 418 S 360 392 440 412'/%3E%3C/g%3E%3C/svg%3E");
+  --hero-contour: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='380' height='380' viewBox='0 0 380 380'%3E%3Cg fill='none' stroke='%23F5F1E4' stroke-opacity='.11' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M-20 40 C 45 15 100 70 170 55 S 290 10 400 42'/%3E%3Cpath d='M-20 95 C 55 70 110 120 185 104 S 300 65 400 95'/%3E%3Cpath d='M-20 155 C 65 125 120 175 205 157 S 315 118 400 150'/%3E%3Cpath d='M-20 220 C 50 190 130 240 200 218 S 315 185 400 214'/%3E%3Cpath d='M-20 285 C 75 255 140 305 225 283 S 325 248 400 278'/%3E%3Cpath d='M-20 350 C 55 328 140 372 215 352 S 325 318 400 345'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0F1714;
+    --bg-2: #131E1A;
+    --surface: #18251F;
+    --surface-2: #213229;
+    --ink: #EAF2EC;
+    --ink-muted: #A9B8AE;
+    --line: #2B3E35;
+    --line-strong: #40584A;
+    --pine: #18251F;
+    --pine-2: #22352C;
+    --pine-soft: #7FA08C;
+    --on-pine: #EAF2EC;
+    --on-pine-muted: #A9B8AE;
+    --hero-1: #1B2A22;
+    --hero-2: #121D18;
+    --ember: #F08A42;
+    --ember-text: #F4A261;
+    --ember-soft: rgba(240,138,66,.16);
+    --on-ember: #1F1305;
+    --ok: #6FD3A0;
+    --ok-soft: rgba(111,211,160,.14);
+    --danger: #FF9A8E;
+    --danger-soft: rgba(255,138,126,.14);
+    --danger-solid: #F28B7F;
+    --on-danger-solid: #240C09;
+    --chip-on-bg: #F08A42;
+    --chip-on-ink: #1F1305;
+    --cloud-fill: #30453A;
+    --icon-ink: #A8C0B1;
+    --cold: #7CC4F0;
+    --toast-bg: #2E4438;
+    --toast-ink: #EAF2EC;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 28px -14px rgba(0,0,0,.7);
+    --contour: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420'%3E%3Cg fill='none' stroke='%23DCE9DF' stroke-opacity='.055' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M-20 55 C 50 25 110 85 185 68 S 315 18 440 52'/%3E%3Cpath d='M-20 110 C 60 85 120 135 200 118 S 330 78 440 110'/%3E%3Cpath d='M-20 170 C 70 140 130 190 220 172 S 340 130 440 165'/%3E%3Cpath d='M-20 235 C 55 205 140 255 210 233 S 340 198 440 228'/%3E%3Cpath d='M-20 300 C 80 270 150 320 240 298 S 350 262 440 295'/%3E%3Cpath d='M-20 368 C 60 345 150 390 230 370 S 350 335 440 365'/%3E%3Cpath d='M-20 420 C 80 400 170 435 250 418 S 360 392 440 412'/%3E%3C/g%3E%3C/svg%3E");
+    --hero-contour: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='380' height='380' viewBox='0 0 380 380'%3E%3Cg fill='none' stroke='%23CFE0D4' stroke-opacity='.07' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M-20 40 C 45 15 100 70 170 55 S 290 10 400 42'/%3E%3Cpath d='M-20 95 C 55 70 110 120 185 104 S 300 65 400 95'/%3E%3Cpath d='M-20 155 C 65 125 120 175 205 157 S 315 118 400 150'/%3E%3Cpath d='M-20 220 C 50 190 130 240 200 218 S 315 185 400 214'/%3E%3Cpath d='M-20 285 C 75 255 140 305 225 283 S 325 248 400 278'/%3E%3Cpath d='M-20 350 C 55 328 140 372 215 352 S 325 318 400 345'/%3E%3C/g%3E%3C/svg%3E");
+  }
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; }
+html { background: var(--bg); }
+body {
+  min-height: 100vh;
+  background-color: var(--bg);
+  background-image: var(--contour);
+  background-size: 420px 420px;
+  color: var(--ink);
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-x: hidden;
+  padding-bottom: calc(162px + env(safe-area-inset-bottom));
+  -webkit-text-size-adjust: 100%;
+}
+h1, h2, h3, h4, p, dl, dd, dt, ul, ol, li { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--ember-text); }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--ember); outline-offset: 2px; border-radius: 8px; }
+
+/* ---------- header ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  color: var(--on-pine);
+  background: linear-gradient(158deg, var(--hero-1), var(--hero-2));
+  border-bottom: 1px solid rgba(0, 0, 0, .12);
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--hero-contour);
+  background-size: 380px 380px;
+  pointer-events: none;
+}
+.hero-in {
+  position: relative;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: calc(16px + env(safe-area-inset-top)) 18px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.hero h1 {
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-weight: 400;
+  font-size: 30px;
+  line-height: 1.15;
+  letter-spacing: .5px;
+  color: var(--on-pine);
+}
+.hero-sub { margin-top: 4px; font-size: 12.5px; color: var(--on-pine-muted); letter-spacing: .1px; }
+.compass { width: 74px; height: 74px; flex: 0 0 auto; color: var(--on-pine); }
+
+/* ---------- layout ---------- */
+main { max-width: 980px; margin: 0 auto; padding: 16px 14px 10px; }
+.panel { display: block; }
+.panel-head { padding: 2px 2px 12px; }
+.panel-head h2 {
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.panel-desc { margin-top: 4px; font-size: 13px; color: var(--ink-muted); }
+.row-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+
+/* ---------- chips / filters ---------- */
+.filters { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips-scroll {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 2px 4px;
+  margin: 0 -2px;
+  min-width: 0;
+}
+.chips-scroll::-webkit-scrollbar { display: none; }
+.chip {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background .15s, border-color .15s, transform .08s;
+}
+.chip:active { transform: scale(.97); }
+.chip[aria-pressed="true"] { background: var(--chip-on-bg); border-color: var(--chip-on-bg); color: var(--chip-on-ink); }
+.chip .cnt { font-size: 12px; opacity: .78; font-variant-numeric: tabular-nums; font-weight: 600; }
+.chip-toggle::after { content: ""; }
+.chip-toggle[aria-pressed="true"]::after { content: "✓"; font-weight: 800; }
+.filter-sub { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.filter-count { font-size: 12.5px; font-weight: 700; color: var(--ink-muted); padding-right: 4px; }
+
+/* ---------- notice ---------- */
+.notice {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 13px 14px 4px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+.notice h3 {
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  color: var(--ink);
+}
+.notice h3 svg { width: 18px; height: 18px; color: var(--ember-text); }
+.notice li { display: flex; gap: 10px; padding: 9px 0; border-top: 1px dashed var(--line); font-size: 13px; }
+.notice li svg { flex: 0 0 auto; width: 20px; height: 20px; margin-top: 1px; color: var(--ember-text); }
+.notice li strong { display: block; font-size: 13.5px; font-weight: 800; color: var(--ink); }
+.notice li span { display: block; color: var(--ink-muted); font-size: 12.5px; margin-top: 1px; }
+
+/* ---------- spot cards ---------- */
+.spot-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 760px) { .spot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.spot-card { padding: 14px; display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+.spot-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.spot-title { min-width: 0; }
+.spot-name {
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-weight: 400;
+  font-size: 19px;
+  line-height: 1.25;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.spot-aka { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+.spot-region {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.coords {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  letter-spacing: .2px;
+  color: var(--ink-muted);
+  margin-top: -5px;
+}
+.spot-addr { font-size: 13.5px; color: var(--ink); overflow-wrap: anywhere; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 2px 9px 2px 7px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 800;
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.badge svg { width: 14px; height: 14px; flex: 0 0 auto; }
+.badge.is-cond { background: var(--ember-soft); color: var(--ember-text); }
+.badge.is-off { background: var(--surface-2); color: var(--ink-muted); }
+.spot-facts { display: grid; gap: 4px; font-size: 13px; }
+.spot-facts > div { display: flex; gap: 8px; }
+.spot-facts dt { flex: 0 0 58px; color: var(--ink-muted); font-weight: 700; font-size: 12.5px; padding-top: 1px; }
+.spot-facts dd { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.spot-note {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--surface-2);
+  border-radius: 12px;
+  padding: 8px 10px;
+}
+.spot-note svg { flex: 0 0 auto; width: 16px; height: 16px; margin-top: 2px; color: var(--ember-text); }
+.spot-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
+.spot-links { display: flex; flex-wrap: wrap; gap: 0 16px; margin-top: -6px; }
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ember-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- buttons / form controls ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 13px;
+  border: 1.5px solid transparent;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  transition: transform .08s, filter .15s, background .15s;
+}
+.btn:active { transform: scale(.97); }
+.btn:disabled { opacity: .65; cursor: default; }
+.btn-ember { background: var(--ember); color: var(--on-ember); }
+.btn-ghost { background: var(--surface); border-color: var(--line-strong); color: var(--ink); }
+.btn-soft { background: var(--ember-soft); color: var(--ember-text); }
+.btn-sm { padding: 0 12px; font-size: 13px; }
+.btn-outline-danger { color: var(--danger); }
+.btn-danger-solid { background: var(--danger-solid); color: var(--on-danger-solid); }
+.btn svg { width: 18px; height: 18px; flex: 0 0 auto; }
+.btn .spin-ico { transform-origin: 50% 50%; }
+#wxRefresh.is-loading .spin-ico { animation: spin .9s linear infinite; }
+
+.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.field-label { font-size: 12.5px; font-weight: 800; color: var(--ink-muted); padding-left: 2px; }
+select, input[type="text"], input[type="date"], textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.3;
+  accent-color: var(--ember);
+}
+select { padding-right: 34px; }
+textarea { min-height: 92px; resize: vertical; }
+input::placeholder, textarea::placeholder { color: var(--ink-muted); opacity: 1; }
+input[type="date"] { display: block; min-width: 0; }
+
+/* ---------- weather ---------- */
+.wx-controls {
+  padding: 14px;
+  margin-bottom: 12px;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+}
+.wx-controls .field-select { grid-column: 1 / -1; }
+.quick-row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-sm { padding: 0 12px; font-size: 13px; }
+@media (min-width: 720px) {
+  .wx-controls { grid-template-columns: 1.3fr 1fr auto; }
+  .wx-controls .field-select { grid-column: auto; }
+}
+.wx-card { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.wx-top { display: flex; gap: 14px; align-items: center; }
+.wx-icon { flex: 0 0 auto; width: 76px; height: 76px; color: var(--icon-ink); }
+.wx-icon svg { width: 100%; height: 100%; display: block; }
+.wx-now { min-width: 0; }
+.wx-place { font-size: 13px; color: var(--ink-muted); font-weight: 700; }
+.wx-cond {
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-weight: 400;
+  font-size: 25px;
+  line-height: 1.2;
+  margin-top: 2px;
+  color: var(--ink);
+}
+.wx-temp { font-size: 14.5px; margin-top: 4px; font-weight: 700; color: var(--ink); }
+.wx-temp b {
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-weight: 400;
+  font-size: 29px;
+  line-height: 1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.wx-temp span { font-size: 13px; color: var(--ink-muted); margin-left: 8px; font-weight: 700; }
+.wx-stale {
+  background: var(--ember-soft);
+  color: var(--ember-text);
+  border-radius: 12px;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.wx-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 720px) { .wx-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.stat { background: var(--surface-2); border-radius: 13px; padding: 10px 12px; min-width: 0; }
+.stat dt { font-size: 12px; font-weight: 800; color: var(--ink-muted); }
+.stat dd {
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 17px;
+  line-height: 1.3;
+  margin-top: 2px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.stat dd small { font-family: "Pretendard", sans-serif; font-size: 12px; font-weight: 700; color: var(--ink-muted); margin-left: 2px; }
+.tips { background: var(--surface-2); border-radius: 14px; padding: 12px 12px 8px; }
+.tips h4 { font-size: 13px; font-weight: 800; color: var(--ink); margin-bottom: 2px; display: flex; gap: 6px; align-items: center; }
+.tips h4 svg { width: 17px; height: 17px; color: var(--ember-text); }
+.tip { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; font-size: 13.5px; line-height: 1.45; color: var(--ink); }
+.tip svg { width: 18px; height: 18px; flex: 0 0 auto; margin-top: 1px; }
+.tip-cold svg { color: var(--cold); }
+.tip-wind svg, .tip-rain svg { color: var(--ember-text); }
+.tip-storm svg, .tip-snow svg { color: var(--danger); }
+.tip-ok svg { color: var(--ok); }
+.wx-meta {
+  font-size: 12px;
+  color: var(--ink-muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  justify-content: space-between;
+}
+.wx-loading { display: flex; align-items: center; gap: 12px; padding: 24px 16px; font-size: 14px; color: var(--ink-muted); font-weight: 700; }
+.wx-msg { align-items: flex-start; gap: 10px; }
+.wx-msg h3 { font-family: "Jua", "Pretendard", sans-serif; font-weight: 400; font-size: 20px; color: var(--ink); }
+.wx-msg p { font-size: 14px; color: var(--ink); }
+.wx-msg .btn { margin-top: 2px; }
+.spinner {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 3px solid var(--line-strong);
+  border-top-color: var(--ember);
+  animation: spin .8s linear infinite;
+  flex: 0 0 auto;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation-duration: 2s; }
+  #wxRefresh.is-loading .spin-ico { animation: none; }
+}
+
+/* weather icon parts */
+.wi-sun { stroke: var(--ember); fill: none; }
+.wi-sun-dot { fill: var(--ember); }
+.wi-cloud { fill: var(--cloud-fill); stroke: var(--icon-ink); }
+.wi-drop, .wi-fog { stroke: var(--icon-ink); fill: none; }
+.wi-snow { fill: var(--icon-ink); }
+.wi-bolt { fill: var(--ember); stroke: none; }
+
+/* ---------- notes ---------- */
+.form-card { padding: 16px; margin-bottom: 14px; display: grid; gap: 12px; }
+.form-card h3 { font-family: "Jua", "Pretendard", sans-serif; font-weight: 400; font-size: 19px; color: var(--ink); }
+.form-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 640px) { .form-grid { grid-template-columns: 1fr 1fr; } .form-grid .span-2 { grid-column: 1 / -1; } }
+.toggle-group { display: flex; flex-wrap: wrap; gap: 8px; }
+.tg {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tg svg { width: 15px; height: 15px; opacity: .4; }
+.tg[aria-pressed="true"] { background: var(--chip-on-bg); border-color: var(--chip-on-bg); color: var(--chip-on-ink); }
+.tg[aria-pressed="true"] svg { opacity: 1; }
+.star-row { display: flex; align-items: center; gap: 0; flex-wrap: wrap; min-height: 44px; }
+.star-btn {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  border-radius: 12px;
+  color: var(--ink-muted);
+  padding: 0;
+}
+.star-btn svg { width: 27px; height: 27px; opacity: .45; }
+.star-btn.is-on { color: var(--ember); }
+.star-btn.is-on svg { opacity: 1; }
+.rating-text { font-size: 12.5px; font-weight: 700; color: var(--ink-muted); margin-left: 6px; }
+.form-error { color: var(--danger); font-size: 13px; font-weight: 800; }
+.form-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.note-list { display: grid; gap: 12px; }
+.note-card { padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.note-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.note-name { font-family: "Jua", "Pretendard", sans-serif; font-weight: 400; font-size: 19px; line-height: 1.25; color: var(--ink); overflow-wrap: anywhere; }
+.note-addr { font-size: 13px; color: var(--ink-muted); overflow-wrap: anywhere; }
+.note-links { margin: -8px 0 -8px; display: flex; flex-wrap: wrap; gap: 0 14px; }
+.note-links .link { min-height: 44px; }
+.note-name { min-width: 0; }
+.note-meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 28px; }
+.note-unrated { font-size: 12.5px; color: var(--ink-muted); font-weight: 700; }
+.stars-display { display: inline-flex; gap: 1px; font-size: 18px; line-height: 1; }
+.star-char { color: var(--line-strong); }
+.star-char.on { color: var(--ember); }
+.note-memo {
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--surface-2);
+  border-radius: 12px;
+  padding: 9px 11px;
+  color: var(--ink);
+}
+.note-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.inline-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  background: var(--danger-soft);
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 8px 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.inline-confirm > span { flex: 1 1 140px; }
+.empty-state {
+  border: 1.5px dashed var(--line-strong);
+  border-radius: 18px;
+  padding: 26px 18px;
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: 13.5px;
+}
+.empty-state strong {
+  display: block;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-weight: 400;
+  font-size: 19px;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+/* ---------- gear ---------- */
+.gear-progress { padding: 14px; margin-bottom: 12px; display: grid; gap: 10px; }
+.gp-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.gp-top span { font-size: 13px; font-weight: 800; color: var(--ink-muted); }
+.gp-top strong { font-family: "Jua", "Pretendard", sans-serif; font-weight: 400; font-size: 26px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.bar { height: 12px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+.bar > span {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--ember), var(--ember-text));
+  border-radius: 999px;
+  transition: width .25s ease;
+}
+.gp-done { font-size: 13px; font-weight: 800; color: var(--ok); }
+.gear-group { margin-top: 16px; }
+.gear-group h3 {
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-weight: 400;
+  font-size: 18px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 2px 6px;
+  color: var(--ink);
+}
+.gear-group h3 span { font-family: "Pretendard", sans-serif; font-size: 12.5px; font-weight: 800; color: var(--ink-muted); }
+.gear-list { display: grid; gap: 6px; }
+.gear-item { display: grid; gap: 6px; }
+.gear-row {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.gear-row.is-checked { background: var(--surface-2); }
+.gear-toggle {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: transparent;
+  border: none;
+  text-align: left;
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 700;
+}
+.checkbox {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 2px solid var(--line-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: transparent;
+  background: var(--surface);
+  transition: background .15s, border-color .15s;
+}
+.checkbox svg { width: 16px; height: 16px; }
+.gear-toggle[aria-checked="true"] .checkbox { background: var(--ember); border-color: var(--ember); color: var(--on-ember); }
+.gear-toggle[aria-checked="true"] .gear-name { color: var(--ink-muted); text-decoration: line-through; text-decoration-color: var(--ink-muted); }
+.gear-name { min-width: 0; overflow-wrap: anywhere; }
+.gear-tag {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ember-text);
+  border: 1px solid var(--ember-text);
+  border-radius: 6px;
+  padding: 1px 5px;
+  white-space: nowrap;
+}
+.icon-btn {
+  flex: 0 0 auto;
+  width: 48px;
+  border: none;
+  border-left: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.icon-btn svg { width: 20px; height: 20px; }
+.gear-add { padding: 14px; margin-top: 18px; display: grid; gap: 10px; }
+.gear-add h3 { font-family: "Jua", "Pretendard", sans-serif; font-weight: 400; font-size: 17px; color: var(--ink); }
+.gear-add-row { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.gear-add-row .btn { align-self: end; }
+@media (min-width: 600px) { .gear-add-row { grid-template-columns: 170px 1fr auto; } }
+
+/* ---------- tab bar ---------- */
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; justify-content: center; pointer-events: none; }
+.tabbar-in {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 980px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -8px 24px -14px rgba(20, 35, 27, .35);
+}
+@media (min-width: 760px) {
+  .tabbar { padding: 0 16px calc(12px + env(safe-area-inset-bottom)); }
+  .tabbar-in { max-width: 640px; border: 1px solid var(--line); border-bottom: none; border-radius: 22px 22px 0 0; padding-bottom: 8px; }
+}
+.tab {
+  position: relative;
+  min-height: 54px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: none;
+  border: none;
+  border-radius: 14px;
+  color: var(--ink-muted);
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 4px 2px;
+  transition: background .15s, color .15s;
+}
+.tab svg { width: 24px; height: 24px; }
+.tab.is-active { color: var(--ember-text); background: var(--ember-soft); }
+.tab-count {
+  position: absolute;
+  top: 5px;
+  right: calc(50% - 26px);
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--ember);
+  color: var(--on-ember);
+  font-size: 10.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+/* ---------- toast ---------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(158px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 12px);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(92vw, 460px);
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--toast-bg);
+  color: var(--toast-ink);
+  font-size: 13.5px;
+  font-weight: 700;
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, .45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s, transform .18s;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.toast-act {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: none;
+  background: var(--ember);
+  color: var(--on-ember);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.empty { text-align: center; padding: 28px 16px; color: var(--ink-muted); font-size: 14px; }
+
+/* ---------- bottom install / share bar (PWA) ---------- */
+.install-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(66px + env(safe-area-inset-bottom));
+  z-index: 39;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.install-bar-in {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 980px;
+  display: flex;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+.install-bar-in .btn { flex: 1 1 0; min-width: 0; min-height: 44px; font-size: 13.5px; padding: 0 8px; }
+.btn-install { background: var(--ember); color: var(--on-ember); }
+.btn-install.installed { background: var(--surface-2); color: var(--ink-muted); }
+@media (min-width: 760px) {
+  .install-bar { bottom: calc(80px + env(safe-area-inset-bottom)); padding: 0 16px; }
+  .install-bar-in { max-width: 640px; border: 1px solid var(--line); border-bottom: none; border-radius: 22px 22px 0 0; }
+  .tabbar-in { border-radius: 0; border-top: none; }
+}
+
+/* Install guide sheet */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 16, 12, 0.52);
+  z-index: 60;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+.sheet-backdrop.show { display: flex; }
+.sheet {
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 20px 20px 0 0;
+  padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.25);
+  position: relative;
+}
+.sheet h3 {
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-weight: 400;
+  font-size: 20px;
+  margin: 0 0 6px;
+  padding-right: 40px;
+  color: var(--ink);
+}
+.sheet p { margin: 0 0 12px; font-size: 13.5px; color: var(--ink-muted); }
+.sheet-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1;
+}
+.sheet-step {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+.sheet-step .num {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--ember);
+  color: var(--on-ember);
+  font-size: 13px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.sheet-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 4px;
+  margin-bottom: 12px;
+}
+.sheet-tab {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  min-height: 44px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.sheet-tab.active { background: var(--surface); color: var(--ember-text); box-shadow: var(--shadow); }
+.sheet-pane { display: none; }
+.sheet-pane.active { display: block; }
+#sheetInstallNow { width: 100%; margin-top: 4px; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-in">
+    <div class="hero-copy">
+      <h1>노지캠핑</h1>
+      <p class="hero-sub">강원·경기 노지 14곳 · 실시간 날씨 · 내 기록 · 장비</p>
+    </div>
+    <svg class="compass" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+      <circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.4"/>
+      <circle cx="60" cy="60" r="44" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="1" stroke-dasharray="1.5 4"/>
+      <g stroke="currentColor" stroke-opacity=".55" stroke-width="1.4" stroke-linecap="round">
+        <path d="M60 5v7M60 108v7M5 60h7M108 60h7"/>
+        <path d="M21 21l4.5 4.5M94.5 94.5 99 99M99 21l-4.5 4.5M25.5 94.5 21 99" stroke-opacity=".35"/>
+      </g>
+      <path d="M60 16 68 52 104 60 68 68 60 104 52 68 16 60 52 52Z" fill="currentColor" fill-opacity=".10"/>
+      <path d="M60 16 65 55 60 60 55 55Z" fill="currentColor" fill-opacity=".9"/>
+      <path d="M104 60 65 65 60 60 65 55Z" fill="currentColor" fill-opacity=".45"/>
+      <path d="M60 104 55 65 60 60 65 65Z" fill="currentColor" fill-opacity=".45"/>
+      <path d="M16 60 55 55 60 60 55 65Z" fill="currentColor" fill-opacity=".45"/>
+      <circle cx="60" cy="60" r="3.2" fill="currentColor"/>
+    </svg>
+  </div>
+</header>
+
+<main>
+  <!-- ============ 추천 노지 ============ -->
+  <section id="panel-spots" class="panel" role="tabpanel" aria-labelledby="tabbtn-spots">
+    <div class="panel-head">
+      <h2>추천 노지</h2>
+      <p class="panel-desc">2026년 기준으로 확인한 강원·경기 노지 14곳이에요. 출발 전 현장 안내판을 꼭 다시 확인하세요. 여주 남한강변 3곳은 하천법상 야영·취사 금지 구역이라 차박(차 안 취침)만 가능해요.</p>
+    </div>
+    <div class="filters">
+      <div class="chips chips-scroll" id="regionChips" role="group" aria-label="지역 필터"></div>
+      <div class="filter-sub">
+        <button type="button" id="cookToggle" class="chip chip-toggle" aria-pressed="false">취사 가능만</button>
+        <span class="filter-count" id="spotCount" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <aside class="notice" aria-label="노지 캠핑 주의사항">
+      <h3>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 22 20H2L12 3.5Z"/><path d="M12 10v4.5M12 17v.2"/></svg>
+        출발 전 꼭 확인
+      </h3>
+      <ul>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9.5h8M8 13.5h8M8 17h5"/></svg>
+          <div><strong>공영주차장 야영·취사·불멍 금지</strong><span>2024년 9월 20일부터 과태료 50만 원 이하</span></div>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3.5 4.2 6 7.3 6 10.5a6 6 0 0 1-12 0C6 10.3 8.5 7.2 12 3Z"/><path d="M12 12v4"/></svg>
+          <div><strong>산림 및 둘레 100m 안 화기 금지</strong><span>산림재난방지법 · 화로대도 숲과 가까운 자리는 피하기</span></div>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15h16M6 19h12M7 11h10"/><path d="M12 4v4M9.5 5.5 12 8l2.5-2.5"/></svg>
+          <div><strong>동절기 화장실 동파·하천 수위 확인</strong><span>12~3월 공중화장실 닫힘 가능 · 쓰레기는 되가져가기</span></div>
+        </li>
+      </ul>
+    </aside>
+
+    <div id="spotList" class="spot-grid"></div>
+    <p id="spotEmpty" class="empty" hidden>조건에 맞는 노지가 없어요.</p>
+  </section>
+
+  <!-- ============ 캠핑 날씨 ============ -->
+  <section id="panel-weather" class="panel" role="tabpanel" aria-labelledby="tabbtn-weather" hidden>
+    <div class="panel-head">
+      <h2>캠핑 날씨</h2>
+      <p class="panel-desc">스팟 좌표로 Open-Meteo 실시간 예보를 불러와요. 오늘부터 15일 뒤까지, 지난 날짜는 실제 기록으로 보여드려요.</p>
+    </div>
+
+    <div class="wx-controls card">
+      <label class="field field-select">
+        <span class="field-label">노지 선택</span>
+        <select id="wxSpot"></select>
+      </label>
+      <label class="field">
+        <span class="field-label">날짜</span>
+        <input type="date" id="wxDate">
+      </label>
+      <button type="button" id="wxRefresh" class="btn btn-ember">
+        <svg class="spin-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.4 6.4"/><path d="M20 4.5V11h-6.5"/></svg>
+        <span>새로고침</span>
+      </button>
+      <div class="quick-row" id="wxQuick" role="group" aria-label="빠른 날짜">
+        <button type="button" class="chip chip-sm" data-offset="-1" aria-pressed="false">어제</button>
+        <button type="button" class="chip chip-sm" data-offset="0" aria-pressed="false">오늘</button>
+        <button type="button" class="chip chip-sm" data-offset="1" aria-pressed="false">내일</button>
+        <button type="button" class="chip chip-sm" data-offset="2" aria-pressed="false">모레</button>
+        <button type="button" class="chip chip-sm" data-offset="3" aria-pressed="false">+3일</button>
+      </div>
+    </div>
+
+    <div id="wxContent" aria-live="polite"></div>
+  </section>
+
+  <!-- ============ 내 스팟 기록장 ============ -->
+  <section id="panel-notes" class="panel" role="tabpanel" aria-labelledby="tabbtn-notes" hidden>
+    <div class="panel-head row-head">
+      <div>
+        <h2>내 스팟 기록장</h2>
+        <p class="panel-desc">직접 다녀온 노지를 저장해 두면 다음 캠핑이 훨씬 수월해요.</p>
+      </div>
+      <button type="button" id="noteAddBtn" class="btn btn-ember">+ 새 스팟 기록</button>
+    </div>
+
+    <div id="noteFormWrap" class="form-card card" hidden>
+      <h3 id="noteFormTitle">새 스팟 기록</h3>
+      <div class="form-grid">
+        <label class="field span-2">
+          <span class="field-label">장소명 *</span>
+          <input type="text" id="nfName" placeholder="예: 홍천 어느 강변" autocomplete="off" maxlength="60">
+        </label>
+        <label class="field">
+          <span class="field-label">지역</span>
+          <input type="text" id="nfRegion" list="regionList" placeholder="예: 홍천" autocomplete="off" maxlength="20">
+        </label>
+        <label class="field">
+          <span class="field-label">주소 / 지도 링크</span>
+          <input type="text" id="nfAddr" placeholder="주소 또는 https:// 지도 링크" autocomplete="off" inputmode="url" maxlength="300">
+        </label>
+        <div class="field span-2">
+          <span class="field-label">시설 (해당하는 것만 켜기)</span>
+          <div class="toggle-group">
+            <button type="button" class="tg" data-note-toggle="car" aria-pressed="false">차박</button>
+            <button type="button" class="tg" data-note-toggle="tent" aria-pressed="false">텐트</button>
+            <button type="button" class="tg" data-note-toggle="cook" aria-pressed="false">취사</button>
+            <button type="button" class="tg" data-note-toggle="toilet" aria-pressed="false">화장실</button>
+            <button type="button" class="tg" data-note-toggle="electric" aria-pressed="false">전기</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-label">별점</span>
+          <div class="star-row" id="nfStars" role="group" aria-label="별점 (1~5점)">
+            <button type="button" class="star-btn" data-star="1" aria-label="1점" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z" fill="currentColor"/></svg></button>
+            <button type="button" class="star-btn" data-star="2" aria-label="2점" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z" fill="currentColor"/></svg></button>
+            <button type="button" class="star-btn" data-star="3" aria-label="3점" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z" fill="currentColor"/></svg></button>
+            <button type="button" class="star-btn" data-star="4" aria-label="4점" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z" fill="currentColor"/></svg></button>
+            <button type="button" class="star-btn" data-star="5" aria-label="5점" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z" fill="currentColor"/></svg></button>
+            <span id="nfRatingText" class="rating-text">아직 선택 안 함</span>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-label">재방문 의사</span>
+          <div class="toggle-group">
+            <button type="button" class="tg" id="nfRevisit" aria-pressed="false">또 가고 싶어요</button>
+          </div>
+        </div>
+        <label class="field span-2">
+          <span class="field-label">메모</span>
+          <textarea id="nfMemo" rows="3" placeholder="물가 위치, 그늘·화장실 상태, 다음에 챙길 것…" maxlength="1000"></textarea>
+        </label>
+      </div>
+      <p id="nfError" class="form-error" role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" id="nfCancel">취소</button>
+        <button type="button" class="btn btn-ember" id="nfSave">저장</button>
+      </div>
+    </div>
+
+    <div id="noteList" class="note-list"></div>
+    <div id="noteEmpty" class="empty-state" hidden>
+      <strong>아직 기록한 스팟이 없어요</strong>
+      위의 ‘+ 새 스팟 기록’으로 다녀온 노지를 적어 두거나, ‘추천 노지’ 카드에서 ‘내 기록에 복사’를 눌러 바로 시작해 보세요.
+    </div>
+  </section>
+
+  <!-- ============ 장비 체크리스트 ============ -->
+  <section id="panel-gear" class="panel" role="tabpanel" aria-labelledby="tabbtn-gear" hidden>
+    <div class="panel-head row-head">
+      <div>
+        <h2>장비 체크리스트</h2>
+        <p class="panel-desc">출발 전 하나씩 눌러 확인하세요. 노지 캠핑 기본 장비 30가지를 카테고리별로 담았어요.</p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="gearResetBtn">새 캠핑 시작</button>
+    </div>
+
+    <div class="gear-progress card">
+      <div class="gp-top"><span id="gearCount">0 / 30개 체크</span><strong id="gearPct">0%</strong></div>
+      <div class="bar" id="gearProgress" role="progressbar" aria-label="장비 체크 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="gearBar"></span></div>
+      <p class="gp-done" id="gearDone" hidden>모든 장비를 챙겼어요. 안전한 캠핑 되세요!</p>
+      <div class="inline-confirm" id="gearResetConfirm" hidden>
+        <span>모든 체크를 풀까요? 직접 추가한 장비는 그대로 남아요.</span>
+        <button type="button" class="btn btn-sm btn-danger-solid" id="gearResetYes">초기화</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="gearResetNo">취소</button>
+      </div>
+    </div>
+
+    <div id="gearGroups"></div>
+
+    <div class="gear-add card">
+      <h3>장비 직접 추가</h3>
+      <div class="gear-add-row">
+        <label class="field">
+          <span class="field-label">카테고리</span>
+          <select id="gaCat"></select>
+        </label>
+        <label class="field">
+          <span class="field-label">장비 이름</span>
+          <input type="text" id="gaName" placeholder="예: 모기향, 캠핑 의자" maxlength="40" autocomplete="off">
+        </label>
+        <button type="button" class="btn btn-ember" id="gaAdd">추가</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="노지캠핑 메뉴">
+  <div class="tabbar-in" role="tablist" aria-label="노지캠핑 탭">
+    <button type="button" class="tab is-active" role="tab" id="tabbtn-spots" data-tab="spots" aria-selected="true" aria-controls="panel-spots">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.8 6.5-11a6.5 6.5 0 1 0-13 0c0 5.2 6.5 11 6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>
+      <span>추천 노지</span>
+    </button>
+    <button type="button" class="tab" role="tab" id="tabbtn-weather" data-tab="weather" aria-selected="false" aria-controls="panel-weather" tabindex="-1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="3"/><path d="M8.5 2.5V4M3 8.5h1.5M4.6 4.6l1 1M12.4 4.6l-1 1"/><path d="M8.5 19.5h9a3.2 3.2 0 0 0 .5-6.4 4.6 4.6 0 0 0-8.8-1.2 3.9 3.9 0 0 0-.7 7.6Z"/></svg>
+      <span>캠핑 날씨</span>
+    </button>
+    <button type="button" class="tab" role="tab" id="tabbtn-notes" data-tab="notes" aria-selected="false" aria-controls="panel-notes" tabindex="-1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4.5A1.5 1.5 0 0 1 8 3h10v18H8a1.5 1.5 0 0 1-1.5-1.5v-15Z"/><path d="M6.5 7.5h-3M6.5 12h-3M6.5 16.5h-3M10.5 8h4M10.5 11.5h4"/></svg>
+      <span>내 기록장</span>
+      <span class="tab-count" id="notesCount" hidden></span>
+    </button>
+    <button type="button" class="tab" role="tab" id="tabbtn-gear" data-tab="gear" aria-selected="false" aria-controls="panel-gear" tabindex="-1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8V6.5a4 4 0 0 1 8 0V8"/><rect x="5" y="8" width="14" height="12" rx="3"/><path d="M9 12.5h6v4H9z"/></svg>
+      <span>장비</span>
+    </button>
+  </div>
+</nav>
+
+<div class="install-bar" id="installBar">
+  <div class="install-bar-in">
+    <button class="btn btn-install" id="installBtn" type="button">앱 설치 (홈 화면에 추가)</button>
+    <button class="btn btn-ghost" id="shareBtn" type="button">공유 링크 복사</button>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="installSheet" role="dialog" aria-modal="true" aria-labelledby="installSheetTitle">
+  <div class="sheet">
+    <button class="sheet-close" id="sheetClose" type="button" aria-label="닫기">✕</button>
+    <h3 id="installSheetTitle">홈 화면에 앱처럼 추가하기</h3>
+    <p>한 번 추가하면 주소창 없이 앱처럼 열리고, 비행기 모드에서도 열려요.</p>
+    <div class="sheet-tabs" role="tablist">
+      <button class="sheet-tab active" data-os="android" type="button">안드로이드 (Chrome)</button>
+      <button class="sheet-tab" data-os="ios" type="button">아이폰 (Safari)</button>
+    </div>
+    <div class="sheet-pane active" data-os="android">
+      <div class="sheet-step"><span class="num">1</span><span>Chrome 오른쪽 위 점 세 개(⋮) 메뉴를 눌러요.</span></div>
+      <div class="sheet-step"><span class="num">2</span><span><b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 골라요.</span></div>
+      <div class="sheet-step"><span class="num">3</span><span><b>설치</b>를 누르면 홈 화면에 모닥불 아이콘이 생겨요.</span></div>
+      <div class="sheet-step"><span class="num">4</span><span>카카오톡 등 앱 안 브라우저에서 열었다면, 먼저 오른쪽 위 메뉴의 <b>다른 브라우저로 열기(Chrome)</b>를 눌러 주세요.</span></div>
+    </div>
+    <div class="sheet-pane" data-os="ios">
+      <div class="sheet-step"><span class="num">1</span><span>Safari 아래쪽 <b>공유</b> 버튼(네모에서 화살표 ↑)을 눌러요.</span></div>
+      <div class="sheet-step"><span class="num">2</span><span>메뉴를 내려 <b>홈 화면에 추가</b>를 골라요.</span></div>
+      <div class="sheet-step"><span class="num">3</span><span>오른쪽 위 <b>추가</b>를 누르면 홈 화면에 아이콘이 생겨요.</span></div>
+      <div class="sheet-step"><span class="num">4</span><span>카카오톡 안에서 열었다면 오른쪽 위 <b>…</b> → <b>Safari로 열기</b>를 먼저 눌러 주세요.</span></div>
+    </div>
+    <button class="btn btn-ember" id="sheetInstallNow" type="button" style="display:none;">지금 바로 설치하기</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<datalist id="regionList">
+  <option value="홍천"></option><option value="춘천"></option><option value="화천"></option>
+  <option value="인제"></option><option value="양평"></option><option value="여주"></option>
+  <option value="가평"></option>
+</datalist>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     기준 데이터 (추천 노지 14곳 — 좌표는 maps로 검증)
+     ========================================================= */
+  var DEFAULT_SPOTS = [{"id":"mokgok","name":"모곡밤벌유원지","aka":null,"region":"홍천","address":"강원 홍천군 서면 밤벌길 133 (모곡리 527)","lat":37.70314,"lon":127.60726,"free":"무료","price_note":"성수기 사유지 구역은 유료일 수 있음","car":true,"tent":true,"cook_level":"cond","cook_label":"조건부 · 화로대만 (바닥 직화 금지)","toilet":"있음 · 동절기 닫힘 주의","toilet_ok":true,"electric":"없음","electric_ok":false,"note":"24시간 편의점 인근","phone":null,"map_url":"https://place.map.kakao.com/25049683","coord_source":"Kakao Map '모곡밤벌유원지' 37.70314, 127.60726 (밤벌길 133 주소 좌표 37.70304, 127.60116)"},{"id":"namnoil","name":"남노일강변유원지","aka":null,"region":"홍천","address":"강원 홍천군 남면 남노일리","lat":37.67742,"lon":127.76231,"free":"무료","price_note":"한국관광공사 무료 안내","car":true,"tent":true,"cook_level":"cond","cook_label":"조건부 · 화로대 사용","toilet":"있음 · 계절 운영","toilet_ok":true,"electric":"없음","electric_ok":false,"note":"모래·자갈밭이라 SUV 추천","phone":null,"map_url":"https://place.map.kakao.com/12658134","coord_source":"Kakao Map '남노일강변유원지' 37.67742, 127.76231 (Google '남노일강변' 37.67545, 127.76075)"},{"id":"handeok","name":"춘천 한덕교","aka":null,"region":"춘천","address":"강원 춘천시 남면 한덕리 (한덕교 아래)","lat":37.67567,"lon":127.61135,"free":"무료","price_note":"","car":true,"tent":true,"cook_level":"ok","cook_label":"가능 · 화로대 사용","toilet":"있음 · 계절 운영","toilet_ok":true,"electric":"없음","electric_ok":false,"note":"편의점 0.4km · 홍천강 다리 밑 겨울 불멍 인기","phone":null,"map_url":"https://place.map.kakao.com/1046370262","coord_source":"Kakao Map '한덕교' 37.67567, 127.61135 (지도 등록지는 홍천군 서면 모곡리 산 234로 표기, Google은 춘천시 남면)"},{"id":"gaeya","name":"개야리유원지","aka":"지도에는 '개야강변유원지'","region":"홍천","address":"강원 홍천군 서면 개야리","lat":37.69586,"lon":127.64025,"free":"무료","price_note":"","car":true,"tent":true,"cook_level":"ok","cook_label":"가능 · 화로대 사용","toilet":"있음 · 계절 운영","toilet_ok":true,"electric":"없음","electric_ok":false,"note":"솔캠 인기 자갈 강변","phone":null,"map_url":"https://place.map.kakao.com/13107432","coord_source":"Kakao Map '개야강변유원지'(홍천군 서면 개야리) 37.69586, 127.64025 · 춘천시 남면 '개야리유원지'(Google 37.6915, 127.62353)와는 다른 지점"},{"id":"ttansan","name":"화천 딴산유원지","aka":null,"region":"화천","address":"강원 화천군 간동면 구만리 1313-1","lat":38.12437,"lon":127.76224,"free":"무료 · 선착순","price_note":"","car":true,"tent":true,"cook_level":"cond","cook_label":"조건부 · 화로대 사용","toilet":"수세식 · 동절기 폐쇄 주의","toilet_ok":true,"electric":"미확인","electric_ok":false,"note":"80m 인공폭포·겨울 빙벽 · 문의 033-440-2543","phone":"033-440-2543","map_url":"https://place.map.kakao.com/25022695","coord_source":"Google Maps '딴산유원지' 38.12437, 127.76224 (Kakao '화천 딴산유원지' 38.12432, 127.76220)"},{"id":"gwangtan","name":"양평 광탄리유원지","aka":null,"region":"양평","address":"경기 양평군 용문면 상광길 23-16","lat":37.51238,"lon":127.63664,"free":"무료","price_note":"2026년 7월 재개방 확인 · 개폐 변동이 잦아 출발 전 재확인","car":true,"tent":true,"cook_level":"cond","cook_label":"조건부 · 화로대 사용","toilet":"수세식 · 휴지 지참","toilet_ok":true,"electric":"없음","electric_ok":false,"note":"흑천 강변","phone":null,"map_url":"https://place.map.kakao.com/21217591","coord_source":"Kakao Map '광탄리 유원지' 37.51238, 127.63664"},{"id":"yulri","name":"양평 율리교","aka":null,"region":"양평","address":"경기 양평군 청운면 비룡리 898 (율리교)","lat":37.52981,"lon":127.68703,"free":"무료","price_note":"","car":true,"tent":true,"cook_level":"cond","cook_label":"조건부","toilet":"있음 · 계절 운영","toilet_ok":true,"electric":"없음","electric_ok":false,"note":"편의점 1.85km","phone":null,"map_url":"https://place.map.kakao.com/518236028","coord_source":"Kakao Map '율리교' 37.52981, 127.68703"},{"id":"dojang","name":"양평 도장계곡유원지","aka":null,"region":"양평","address":"경기 양평군 서종면 도장리 94","lat":37.60263,"lon":127.39656,"free":"무료","price_note":"","car":true,"tent":true,"cook_level":"no","cook_label":"불가","toilet":"있음","toilet_ok":true,"electric":"없음","electric_ok":false,"note":"계곡 무료 노지 · 취사 불가","phone":null,"map_url":"https://place.map.kakao.com/12618422","coord_source":"Kakao Map '도장계곡유원지' 37.60263, 127.39656 (도장리 321 주소 좌표 37.60428, 127.39869)"},{"id":"hapkang","name":"인제 합강교 아래 노지","aka":"합강정휴게소·합강정공원 부근 둔치","region":"인제","address":"강원 인제군 인제읍 설악로 2254 (합강정휴게소)·합강교 아래","lat":38.07716,"lon":128.18797,"free":"무료","price_note":"지자체 허용 공지 없음 · 현장 안내판 확인","car":true,"tent":true,"cook_level":"cond","cook_label":"조건부 · 화로대만 (둔치·숲 직화 금지)","toilet":"있음 · 합강정휴게소 공중화장실 (동절기 동파 주의)","toilet_ok":true,"electric":"없음","electric_ok":false,"note":"물 없음 · 편의점 318m·인제마트 270m · 경사 약 11° 평평한 자리 선택 · 2026-09 후기 확인","phone":null,"map_url":"https://place.map.kakao.com/902131645","coord_source":"Kakao Map '합강교' 38.07716, 128.18797 (합강정휴게소 38.07756, 128.18606 · 설악로 2254 주소 좌표 38.07759, 128.18595)"},{"id":"misan","name":"인제 미산계곡","aka":"내린천 상류 · 미산3교 일대","region":"인제","address":"강원 인제군 상남면 미산리 (미산계곡 일대)","lat":37.87517,"lon":128.31196,"free":"무료","price_note":"지자체 허용 공지 없음 · 현장 안내판 확인","car":true,"tent":false,"cook_level":"no","cook_label":"불가","toilet":"미확인","toilet_ok":false,"electric":"없음","electric_ok":false,"note":"차박 위주 · 텐트·화장실 미확인 · 편의점 2km 밖 · 계곡물 급류 주의","phone":null,"map_url":"https://place.map.kakao.com/7882186","coord_source":"Kakao Map '미산계곡' 37.87517, 128.31196 (Google '미산계곡' 37.87497, 128.31014)"},{"id":"wondae","name":"원대리 자작나무숲 주차장","aka":"속삭이는 자작나무 숲 · 유료 주차(상품권 환급)","region":"인제","address":"강원 인제군 인제읍 자작나무숲길 770 (원대리 769-7)","lat":38.0096,"lon":128.19509,"free":"유료 · 승용차 5,000원 (인제사랑상품권 전액 환급)","price_note":"동절기 입산 09:00~14:00 · 월·화 휴무","car":true,"tent":false,"cook_level":"no","cook_label":"불가 · 산림 100m 내 화기 금지","toilet":"있음 · 깨끗함(2026-10)","toilet_ok":true,"electric":"없음","electric_ok":false,"note":"숲 입산 마감(17시) 후 한산 · 차박 위주, 텐트·취사 불가 · 편의점 2km 밖","phone":"033-463-0044","map_url":"https://place.map.kakao.com/27457186","coord_source":"Kakao Map '원대리자작나무숲 주차장' 38.00960, 128.19509 (자작나무숲길 770 주소 38.00886, 128.19510)"},{"id":"dalmaji","name":"여주 달맞이광장","aka":"신륵사·남한강 출렁다리 옆 강변 광장","region":"여주","address":"경기 여주시 천송동 575 (신륵사길 일대)","lat":37.29796,"lon":127.65436,"free":"무료","price_note":"공원·광장 야영·취사 금지 · 차 안 취침(스텔스 차박)만","car":true,"tent":false,"cook_level":"no","cook_label":"불가 · 야영·취사 금지 구역","toilet":"있음 · 공영화장실 (온수·리모델링, 2026-11)","toilet_ok":true,"electric":"없음","electric_ok":false,"note":"편의점 400m · 남한강 출렁다리·여주박물관 인근(야간 출렁다리 통행 제한) · 텐트·버너·불멍 금지","phone":null,"map_url":"https://place.map.kakao.com/1967881786","coord_source":"Kakao Map '달맞이광장' 37.29796, 127.65436 (천송동 575 주소 37.29851, 127.65088 · Google '달맞이 광장' 37.29775, 127.65180)"},{"id":"dangnam","name":"여주 당남리섬","aka":"지도에는 '대신섬' · 이포보 인근 경관농업단지","region":"여주","address":"경기 여주시 대신면 천서리 700-2 (당남리섬 일대)","lat":37.39613,"lon":127.54263,"free":"무료","price_note":"이포보 1km 이내 하천법 야영·취사 금지구역 · 차박만","car":true,"tent":false,"cook_level":"no","cook_label":"불가 · 야영·취사 금지 구역","toilet":"있음 · 2026-05 확인","toilet_ok":true,"electric":"없음","electric_ok":false,"note":"편의점 880m · 당남리섬 제1주차장 있음 · 텐트·취사 금지(과태료 300만원 이하)","phone":null,"map_url":"https://place.map.kakao.com/18095904","coord_source":"천서리 700-2 주소 37.39613, 127.54263 (Google '당남리섬' 37.39769, 127.54222 · Kakao '대신섬' 37.39505, 127.54257)"},{"id":"cheonnam","name":"여주 천남지구공원","aka":"여주보 인근 남한강변 공원 주차장","region":"여주","address":"경기 여주시 대신면 천남리 680 (남한강변)","lat":37.33192,"lon":127.60954,"free":"무료","price_note":"여주보 1km 이내 하천법 야영·취사 금지구역 · 차박만","car":true,"tent":false,"cook_level":"no","cook_label":"불가 · 야영·취사 금지 구역","toilet":"있음 · 2026-08 확인","toilet_ok":true,"electric":"없음","electric_ok":false,"note":"넓은 주차장·공원 화장실 · 텐트·취사 금지 · 편의점 2km 밖","phone":null,"map_url":"https://place.map.kakao.com/110040969","coord_source":"Kakao Map '천남지구공원' 37.33192, 127.60954 (Google '천남공원' 37.33001, 127.61124 · 천남리 567 37.32860, 127.61583)"}];
+
+  var SPOTS = (window.initialData && Array.isArray(window.initialData.spots) && window.initialData.spots.length)
+    ? window.initialData.spots
+    : DEFAULT_SPOTS;
+
+  /* =========================================================
+     로컬 저장소 — 항목마다 개별 키
+       내 스팟:  camp_spot:<id>
+       장비:     camp_gear:<id>
+     ========================================================= */
+  var SPOT_PREFIX = 'camp_spot:';
+  var GEAR_PREFIX = 'camp_gear:';
+
+  var LS = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) { } },
+    remove: function (k) { try { localStorage.removeItem(k); } catch (e) { } },
+    keys: function (prefix) {
+      var out = [];
+      try {
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (k && k.indexOf(prefix) === 0) out.push(k);
+        }
+      } catch (e) { }
+      return out;
+    }
+  };
+  var SS = {
+    get: function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { sessionStorage.setItem(k, v); } catch (e) { } }
+  };
+
+  /* =========================================================
+     유틸
+     ========================================================= */
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function newId(prefix) { return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function fmtDate(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function todayISO() { return fmtDate(new Date()); }
+  function addDays(iso, n) {
+    var p = iso.split('-').map(Number);
+    var d = new Date(p[0], p[1] - 1, p[2] + n);
+    return fmtDate(d);
+  }
+  function parseISO(iso) {
+    var p = String(iso).split('-').map(Number);
+    return new Date(p[0], p[1] - 1, p[2]);
+  }
+  function dateLabel(iso) {
+    var d = parseISO(iso);
+    var wd = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + wd + ')';
+  }
+  function fmtTemp(v) {
+    if (v == null || isNaN(Number(v))) return '—';
+    return Number(v).toFixed(1) + '°';
+  }
+
+  var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+  var CROSS_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  var DASH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg>';
+  var INFO_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.7v.2"/></svg>';
+
+  /* =========================================================
+     토스트
+     ========================================================= */
+  var toastEl = $('toast');
+  var toastTimer = null;
+  function hideToast() {
+    toastEl.classList.remove('show');
+    window.setTimeout(function () { if (!toastEl.classList.contains('show')) toastEl.hidden = true; }, 200);
+  }
+  function toast(msg, actionLabel, actionFn) {
+    window.clearTimeout(toastTimer);
+    toastEl.innerHTML = '<span>' + esc(msg) + '</span>' + (actionLabel ? '<button type="button" class="toast-act">' + esc(actionLabel) + '</button>' : '');
+    toastEl.hidden = false;
+    // 강제 리플로우 후 show
+    void toastEl.offsetWidth;
+    toastEl.classList.add('show');
+    if (actionLabel) {
+      var act = toastEl.querySelector('.toast-act');
+      if (act) act.addEventListener('click', function () { hideToast(); if (actionFn) actionFn(); });
+    }
+    toastTimer = window.setTimeout(hideToast, actionLabel ? 5000 : 2200);
+  }
+
+  /* =========================================================
+     상태
+     ========================================================= */
+  var state = {
+    tab: 'spots',
+    region: '전체',
+    cookOnly: false,
+    wxSpotId: SPOTS[0] ? SPOTS[0].id : '',
+    wxDate: todayISO(),
+    wxKey: '',
+    wxLoading: false,
+    wxData: null,
+    wxError: null,
+    wxFetchedAt: 0,
+    wxSeq: 0,
+    noteEditing: null,
+    noteConfirmId: null,
+    noteForm: null,
+    gearConfirmId: null,
+    gearResetConfirm: false
+  };
+
+  /* =========================================================
+     탭 이동
+     ========================================================= */
+  var tabButtons = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+
+  function switchTab(name, opts) {
+    state.tab = name;
+    SS.set('camp_tab', name);
+    tabButtons.forEach(function (b) {
+      var on = b.getAttribute('data-tab') === name;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+    });
+    panels.forEach(function (p) { p.hidden = p.id !== 'panel-' + name; });
+    try { window.scrollTo(0, 0); } catch (e) { }
+    if (name === 'weather') {
+      // 이미 같은 스팟·날짜의 정상 데이터가 있으면 fetchWeather가 그리기만 하고 돌아온다
+      if (state.wxLoading) renderWeather();
+      else fetchWeather(false);
+    } else if (name === 'notes') {
+      renderNotes();
+    } else if (name === 'gear') {
+      renderGear();
+    }
+  }
+  tabButtons.forEach(function (b) {
+    b.addEventListener('click', function () { switchTab(b.getAttribute('data-tab')); });
+  });
+
+  /* =========================================================
+     1) 추천 노지
+     ========================================================= */
+  var regionChips = $('regionChips');
+  var cookToggle = $('cookToggle');
+  var spotList = $('spotList');
+  var spotEmpty = $('spotEmpty');
+  var spotCount = $('spotCount');
+
+  function regions() {
+    var order = ['홍천', '춘천', '화천', '인제', '양평', '여주'];
+    var list = ['전체'];
+    order.forEach(function (r) {
+      if (SPOTS.some(function (s) { return s.region === r; })) list.push(r);
+    });
+    SPOTS.forEach(function (s) { if (list.indexOf(s.region) === -1) list.push(s.region); });
+    return list;
+  }
+
+  function renderRegionChips() {
+    regionChips.innerHTML = regions().map(function (r) {
+      var cnt = r === '전체' ? SPOTS.length : SPOTS.filter(function (s) { return s.region === r; }).length;
+      var on = state.region === r;
+      return '<button type="button" class="chip" data-region="' + esc(r) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        esc(r) + '<span class="cnt">' + cnt + '</span></button>';
+    }).join('');
+  }
+
+  function badgeHtml(label, stateKind) {
+    // stateKind: 'on' | 'cond' | 'off'
+    var cls = stateKind === 'on' ? '' : (stateKind === 'cond' ? ' is-cond' : ' is-off');
+    var ico = stateKind === 'off' ? CROSS_SVG : (stateKind === 'cond' ? DASH_SVG : CHECK_SVG);
+    return '<span class="badge' + cls + '">' + ico + esc(label) + '</span>';
+  }
+
+  function spotCardHtml(s) {
+    var cookKind = s.cook_level === 'ok' ? 'on' : (s.cook_level === 'cond' ? 'cond' : 'off');
+    var cookShort = s.cook_level === 'ok' ? '취사 가능' : (s.cook_level === 'cond' ? '취사 조건부' : '취사 불가');
+    var elecKind = s.electric_ok ? 'on' : (s.electric === '미확인' ? 'cond' : 'off');
+    var elecLabel = s.electric_ok ? '전기 있음' : (s.electric === '미확인' ? '전기 미확인' : '전기 없음');
+    var toiletKind = s.toilet_ok ? 'on' : (s.toilet === '미확인' ? 'cond' : 'off');
+    var toiletLabel = s.toilet_ok ? '화장실 있음' : (s.toilet === '미확인' ? '화장실 미확인' : '화장실 없음');
+    var badges = [
+      badgeHtml(s.car ? '차박 가능' : '차박 불가', s.car ? 'on' : 'off'),
+      badgeHtml(s.tent ? '텐트 가능' : '텐트 불가', s.tent ? 'on' : 'off'),
+      badgeHtml(cookShort, cookKind),
+      badgeHtml(toiletLabel, toiletKind),
+      badgeHtml(elecLabel, elecKind)
+    ].join('');
+    var price = esc(s.free || '') + (s.price_note ? ' · ' + esc(s.price_note) : '');
+    var phoneDigits = s.phone ? String(s.phone).replace(/[^0-9+]/g, '') : '';
+    var phoneLink = s.phone
+      ? '<a class="link" href="tel:' + esc(phoneDigits) + '">전화 ' + esc(s.phone) + '</a>'
+      : '';
+    return '<article class="spot-card card" data-spot-id="' + esc(s.id) + '">' +
+      '<div class="spot-head">' +
+        '<div class="spot-title">' +
+          '<h3 class="spot-name">' + esc(s.name) + '</h3>' +
+          (s.aka ? '<p class="spot-aka">' + esc(s.aka) + '</p>' : '') +
+        '</div>' +
+        '<span class="spot-region">' + esc(s.region) + '</span>' +
+      '</div>' +
+      '<p class="coords">' + Number(s.lat).toFixed(4) + '°N · ' + Number(s.lon).toFixed(4) + '°E</p>' +
+      '<p class="spot-addr">' + esc(s.address) + '</p>' +
+      '<div class="badges">' + badges + '</div>' +
+      '<dl class="spot-facts">' +
+        '<div><dt>요금</dt><dd>' + price + '</dd></div>' +
+        '<div><dt>취사·불</dt><dd>' + esc(s.cook_label) + '</dd></div>' +
+        '<div><dt>화장실</dt><dd>' + esc(s.toilet) + '</dd></div>' +
+      '</dl>' +
+      (s.note ? '<p class="spot-note">' + INFO_SVG + '<span>' + esc(s.note) + '</span></p>' : '') +
+      '<div class="spot-actions">' +
+        '<button type="button" class="btn btn-ember" data-act="weather" data-spot="' + esc(s.id) + '">날씨 보기</button>' +
+        '<button type="button" class="btn btn-ghost" data-act="copy" data-spot="' + esc(s.id) + '">내 기록에 복사</button>' +
+      '</div>' +
+      '<div class="spot-links">' +
+        '<a class="link" href="' + esc(s.map_url) + '" target="_blank" rel="noopener">지도 열기 ↗</a>' +
+        phoneLink +
+      '</div>' +
+    '</article>';
+  }
+
+  function renderSpots() {
+    var list = SPOTS.filter(function (s) {
+      if (state.region !== '전체' && s.region !== state.region) return false;
+      if (state.cookOnly && s.cook_level === 'no') return false;
+      return true;
+    });
+    spotList.innerHTML = list.map(spotCardHtml).join('');
+    spotEmpty.hidden = list.length > 0;
+    spotCount.textContent = list.length + '곳 보는 중';
+    cookToggle.setAttribute('aria-pressed', state.cookOnly ? 'true' : 'false');
+  }
+
+  regionChips.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-region]');
+    if (!btn) return;
+    state.region = btn.getAttribute('data-region');
+    renderRegionChips();
+    renderSpots();
+  });
+  cookToggle.addEventListener('click', function () {
+    state.cookOnly = !state.cookOnly;
+    renderSpots();
+  });
+
+  function findSpot(id) {
+    for (var i = 0; i < SPOTS.length; i++) if (SPOTS[i].id === id) return SPOTS[i];
+    return null;
+  }
+
+  spotList.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    var spot = findSpot(btn.getAttribute('data-spot'));
+    if (!spot) return;
+    var act = btn.getAttribute('data-act');
+    if (act === 'weather') {
+      state.wxSpotId = spot.id;
+      wxSpot.value = spot.id;
+      SS.set('camp_wx_spot', spot.id);
+      switchTab('weather');
+    } else if (act === 'copy') {
+      copySpotToNote(spot);
+    }
+  });
+
+  /* =========================================================
+     2) 캠핑 날씨
+     ========================================================= */
+  var wxSpot = $('wxSpot');
+  var wxDate = $('wxDate');
+  var wxRefresh = $('wxRefresh');
+  var wxQuick = $('wxQuick');
+  var wxContent = $('wxContent');
+
+  function populateWxSelect() {
+    wxSpot.innerHTML = SPOTS.map(function (s) {
+      return '<option value="' + esc(s.id) + '">' + esc(s.region) + ' · ' + esc(s.name) + '</option>';
+    }).join('');
+    if (SPOTS.some(function (s) { return s.id === state.wxSpotId; })) wxSpot.value = state.wxSpotId;
+    else if (SPOTS[0]) { state.wxSpotId = SPOTS[0].id; wxSpot.value = state.wxSpotId; }
+  }
+
+  function clampWxDate() {
+    var t = todayISO();
+    var min = addDays(t, -365), max = addDays(t, 15);
+    wxDate.min = min;
+    wxDate.max = max;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(state.wxDate) || state.wxDate < min || state.wxDate > max) state.wxDate = t;
+    wxDate.value = state.wxDate;
+  }
+
+  var WMO = {
+    0: ['맑음', 'clear'], 1: ['대체로 맑음', 'partly'], 2: ['구름 조금', 'partly'], 3: ['흐림', 'cloud'],
+    45: ['안개', 'fog'], 48: ['짙은 안개', 'fog'],
+    51: ['약한 이슬비', 'drizzle'], 53: ['이슬비', 'drizzle'], 55: ['짙은 이슬비', 'drizzle'],
+    56: ['어는 이슬비', 'sleet'], 57: ['어는 이슬비', 'sleet'],
+    61: ['약한 비', 'rain'], 63: ['비', 'rain'], 65: ['강한 비', 'rain'],
+    66: ['어는 비', 'sleet'], 67: ['어는 비', 'sleet'],
+    71: ['약한 눈', 'snow'], 73: ['눈', 'snow'], 75: ['많은 눈', 'snow'], 77: ['싸락눈', 'snow'],
+    80: ['약한 소나기', 'rain'], 81: ['소나기', 'rain'], 82: ['강한 소나기', 'rain'],
+    85: ['소낙눈', 'snow'], 86: ['소낙눈', 'snow'],
+    95: ['뇌우', 'thunder'], 96: ['우박 동반 뇌우', 'thunder'], 99: ['우박 동반 뇌우', 'thunder']
+  };
+  function wmoInfo(code) {
+    if (code == null) return { label: '날씨 정보 없음', kind: 'cloud' };
+    var hit = WMO[code];
+    return hit ? { label: hit[0], kind: hit[1] } : { label: '날씨 코드 ' + code, kind: 'cloud' };
+  }
+
+  var CLOUD_PATH = 'M20 50C14.5 50 10 45.5 10 40C10 35 13.5 31 18.5 30.2C20.5 23.5 26.5 19 33.5 19C41.5 19 47.8 24.5 49.2 31.8C53.5 32.8 56.5 36.5 56.5 41C56.5 46 52.5 50 47.5 50Z';
+  function cloudPath() {
+    return '<path class="wi-cloud" d="' + CLOUD_PATH + '" stroke-width="2.4" stroke-linejoin="round"/>';
+  }
+  function wxIcon(kind) {
+    var open = '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">';
+    var close = '</svg>';
+    switch (kind) {
+      case 'clear':
+        return open + '<g class="wi-sun" stroke-width="3.4" stroke-linecap="round"><circle cx="32" cy="32" r="10.5"/><path d="M32 9v7M32 48v7M9 32h7M48 32h7M15.7 15.7l5 5M43.3 43.3l5 5M48.3 15.7l-5 5M20.7 43.3l-5 5"/></g><circle class="wi-sun-dot" cx="32" cy="32" r="5.5"/>' + close;
+      case 'partly':
+        return open + '<g class="wi-sun" stroke-width="3" stroke-linecap="round"><circle cx="22" cy="21" r="7"/><path d="M22 6.5v4.5M22 31v1M7.5 21h4.5M32 21h1M11.5 10.5l3.2 3.2M32.5 10.5l-3.2 3.2"/></g><g transform="translate(7,7) scale(0.88)">' + cloudPath() + '</g>' + close;
+      case 'cloud':
+        return open + cloudPath() + close;
+      case 'fog':
+        return open + '<g transform="translate(0,-8)">' + cloudPath() + '</g><g class="wi-fog" stroke-width="2.6" stroke-linecap="round"><path d="M14 49h36M20 55h28M15 60h30"/></g>' + close;
+      case 'drizzle':
+        return open + '<g transform="translate(0,-7)">' + cloudPath() + '</g><g class="wi-drop" stroke-width="2.8" stroke-linecap="round"><path d="M23 52v3M32 52v3M41 52v3M27 58v2.5M37 58v2.5"/></g>' + close;
+      case 'rain':
+        return open + '<g transform="translate(0,-7)">' + cloudPath() + '</g><g class="wi-drop" stroke-width="2.8" stroke-linecap="round"><path d="M24 51l-3 8M34 51l-3 8M44 51l-3 8"/></g>' + close;
+      case 'snow':
+        return open + '<g transform="translate(0,-7)">' + cloudPath() + '</g><g class="wi-snow"><circle cx="23" cy="54" r="2.3"/><circle cx="33" cy="58" r="2.3"/><circle cx="43" cy="54" r="2.3"/><circle cx="28" cy="60" r="1.7"/><circle cx="38" cy="60" r="1.7"/></g>' + close;
+      case 'sleet':
+        return open + '<g transform="translate(0,-7)">' + cloudPath() + '</g><g class="wi-drop" stroke-width="2.8" stroke-linecap="round"><path d="M24 51l-3 8M40 51l-3 8"/></g><circle class="wi-snow" cx="32" cy="56" r="2.4"/>' + close;
+      case 'thunder':
+        return open + '<g transform="translate(0,-8)">' + cloudPath() + '</g><path class="wi-bolt" d="M35 42l-8 11h6.5l-3.5 10 11-13h-6.5l4-8z"/>' + close;
+      default:
+        return open + cloudPath() + close;
+    }
+  }
+
+  var TIP_SVG = {
+    snow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9 5l3 3 3-3M9 19l3-3 3 3"/></svg>',
+    wind: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h8a2.5 2.5 0 1 1-2.5 2.5"/></svg>',
+    drop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c3.5 4.2 6 7.3 6 10.5a6 6 0 0 1-12 0c0-3.2 2.5-6.3 6-10.5Z"/></svg>',
+    bolt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2.5 5 13.5h6L10 21.5l8-11h-6l1-8Z"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.6 2.6L16 9.5"/></svg>',
+    alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 22 20H2L12 3.5Z"/><path d="M12 10v4.5M12 17v.2"/></svg>'
+  };
+
+  function buildTips(daily) {
+    var tips = [];
+    var tmax = daily.t_max, tmin = daily.t_min, atmin = daily.apparent_min, wmax = daily.wind_max;
+    var prob = daily.precip_prob, psum = daily.precip_sum, code = daily.weather_code;
+    var kind = wmoInfo(code).kind;
+
+    if ((tmin != null && tmin <= 0) || (atmin != null && atmin <= -5)) {
+      tips.push({ level: 'cold', icon: 'snow', text: '영하권 추위예요. 동계 침낭(한계온도 확인)·핫팩·여분 담요를 챙기고, 숯·화로는 텐트 안에 절대 넣지 마세요.' });
+    }
+    if (atmin != null && atmin <= -10) {
+      tips.push({ level: 'cold', icon: 'alert', text: '한파 주의(체감 -10°C 이하): 일산화탄소 경보기를 켜 두고, 차량 배터리·워셔액·물통 동결을 미리 점검하세요.' });
+    }
+    if (kind === 'snow' || (psum != null && psum >= 1 && tmax != null && tmax <= 1)) {
+      tips.push({ level: 'snow', icon: 'snow', text: '눈 예보가 있어요. 미끄럼에 주의하고, 텐트 지붕에 쌓인 눈은 수시로 털어내세요.' });
+    }
+    if (wmax != null && wmax >= 10) {
+      tips.push({ level: 'wind', icon: 'wind', text: '강풍(10 m/s 이상) 예보! 팩다운을 깊게 박고, 타프는 철수하거나 낮게 치세요.' });
+    } else if (wmax != null && wmax >= 6) {
+      tips.push({ level: 'wind', icon: 'wind', text: '바람이 다소 강해요(6 m/s 이상). 팩다운·로프를 단단히 고정하세요.' });
+    }
+    if ((prob != null && prob >= 50) || (psum != null && psum >= 3)) {
+      tips.push({ level: 'rain', icon: 'drop', text: '비·눈 가능성이 높아요. 하천·계곡 둔치는 수위가 빨리 올라요. 물가에서 조금 떨어져 세우세요.' });
+    }
+    if (kind === 'thunder') {
+      tips.push({ level: 'storm', icon: 'bolt', text: '뇌우 예보! 벼랑·탁 트인 강변·단독 나무 아래를 피하고 차 안에서 대기하세요.' });
+    }
+    if (!tips.length) {
+      tips.push({ level: 'ok', icon: 'check', text: '캠핑하기 무난한 날씨예요. 일교차에 대비해 겉옷과 여분 담요를 챙기세요.' });
+    }
+    return tips;
+  }
+
+  function weatherCardHtml(spot, d) {
+    var daily = d.daily || {};
+    var dayInfo = wmoInfo(daily.weather_code);
+    var cur = d.current;
+    var useCur = d.is_today && cur && cur.temperature != null;
+    var info = useCur ? wmoInfo(cur.weather_code) : dayInfo;
+
+    var rel = d.is_today ? '오늘' : (d.date === addDays(todayISO(), 1) ? '내일' : (d.date === addDays(todayISO(), -1) ? '어제' : ''));
+    var place = spot.name + ' · ' + dateLabel(d.date) + (rel ? ' · ' + rel : '');
+    var curTime = (useCur && cur.time && cur.time.length >= 16) ? cur.time.slice(11, 16) : '';
+
+    var headline;
+    if (useCur) {
+      headline = '<p class="wx-temp">현재 <b>' + fmtTemp(cur.temperature) + '</b><span>체감 ' + fmtTemp(cur.apparent) + '</span></p>';
+    } else {
+      headline = '<p class="wx-temp">최고 <b>' + fmtTemp(daily.t_max) + '</b><span>최저 ' + fmtTemp(daily.t_min) + '</span></p>';
+    }
+
+    var stats = [
+      ['최고 / 최저 기온', fmtTemp(daily.t_max) + ' / ' + fmtTemp(daily.t_min)],
+      ['최고 / 최저 체감', fmtTemp(daily.apparent_max) + ' / ' + fmtTemp(daily.apparent_min)],
+      ['강수확률', daily.precip_prob == null ? '—' : Math.round(daily.precip_prob) + '%'],
+      ['강수량', daily.precip_sum == null ? '—' : Number(daily.precip_sum).toFixed(1) + '<small>mm</small>'],
+      ['최대 풍속', daily.wind_max == null ? '—' : Number(daily.wind_max).toFixed(1) + '<small>m/s' + (daily.wind_max >= 10 ? ' · 강풍' : (daily.wind_max >= 6 ? ' · 다소 강함' : '')) + '</small>'],
+      ['일출 / 일몰', esc(daily.sunrise || '—') + ' / ' + esc(daily.sunset || '—')]
+    ];
+    var statsHtml = stats.map(function (s) {
+      return '<div class="stat"><dt>' + s[0] + '</dt><dd>' + s[1] + '</dd></div>';
+    }).join('');
+
+    var tips = buildTips(daily);
+    var tipsHtml = '<div class="tips"><h4>' + TIP_SVG.alert + ' 캠핑 팁</h4><ul>' + tips.map(function (t) {
+      return '<li class="tip tip-' + t.level + '">' + TIP_SVG[t.icon] + '<span>' + esc(t.text) + '</span></li>';
+    }).join('') + '</ul></div>';
+
+    var stale = (d.stale && d.message) ? '<p class="wx-stale" role="status">' + esc(d.message) + '</p>' : '';
+
+    return '<article class="wx-card card">' +
+      stale +
+      '<div class="wx-top">' +
+        '<div class="wx-icon">' + wxIcon(info.kind) + '</div>' +
+        '<div class="wx-now">' +
+          '<p class="wx-place">' + esc(place) + (curTime ? ' · ' + esc(curTime) + ' 기준' : '') + '</p>' +
+          '<h3 class="wx-cond">' + esc(info.label) + '</h3>' +
+          headline +
+        '</div>' +
+      '</div>' +
+      '<dl class="wx-stats">' + statsHtml + '</dl>' +
+      tipsHtml +
+      '<p class="wx-meta">' +
+        '<span>' + esc(d.source_label || 'Open-Meteo') + (d.fetched_at ? ' · ' + esc(d.fetched_at) + ' 기준' : '') + (d.cached ? ' · 저장된 값' : '') + '</span>' +
+        '<span>' + esc(spot.name) + ' ' + Number(spot.lat).toFixed(4) + ', ' + Number(spot.lon).toFixed(4) + '</span>' +
+      '</p>' +
+    '</article>';
+  }
+
+  function renderWeather() {
+    var spot = findSpot(state.wxSpotId) || SPOTS[0];
+    wxRefresh.classList.toggle('is-loading', state.wxLoading);
+    wxRefresh.disabled = state.wxLoading;
+    var rlabel = wxRefresh.querySelector('span');
+    if (rlabel) rlabel.textContent = state.wxLoading ? '불러오는 중' : '새로고침';
+
+    var today = todayISO();
+    Array.prototype.forEach.call(wxQuick.querySelectorAll('[data-offset]'), function (b) {
+      var on = addDays(today, Number(b.getAttribute('data-offset'))) === state.wxDate;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+
+    var html = '';
+    if (state.wxLoading && !state.wxData) {
+      html = '<div class="wx-card card wx-loading"><span class="spinner" aria-hidden="true"></span><span>' + esc(spot ? spot.name : '') + ' 날씨를 불러오는 중…</span></div>';
+    } else if (state.wxData) {
+      var d = state.wxData;
+      if (!d.ok) {
+        if (d.code === 'out_of_range') {
+          html = '<article class="wx-card card wx-msg">' +
+            '<h3>예보 범위 밖이에요</h3>' +
+            '<p>' + esc(d.message || '') + '</p>' +
+            '<p class="wx-meta"><span>오늘 ' + esc(d.today || today) + ' · 조회 가능 ' + esc(d.min_date || '') + ' ~ ' + esc(d.max_date || '') + '</span></p>' +
+            '<button type="button" class="btn btn-ember" data-wx-act="today">오늘 날씨 보기</button>' +
+          '</article>';
+        } else {
+          html = '<article class="wx-card card wx-msg">' +
+            '<h3>날씨를 불러오지 못했어요</h3>' +
+            '<p>' + esc(d.message || '잠시 후 다시 시도해 주세요.') + '</p>' +
+            '<button type="button" class="btn btn-ember" data-wx-act="retry">다시 시도</button>' +
+          '</article>';
+        }
+      } else {
+        html = weatherCardHtml(spot, d);
+      }
+    } else if (state.wxError) {
+      html = '<article class="wx-card card wx-msg">' +
+        '<h3>날씨를 불러오지 못했어요</h3>' +
+        '<p>' + esc(state.wxError) + '</p>' +
+        '<button type="button" class="btn btn-ember" data-wx-act="retry">다시 시도</button>' +
+      '</article>';
+    }
+    wxContent.innerHTML = html;
+  }
+
+  /* =========================================================
+     Open-Meteo 직접 호출 (GitHub Pages 정적 호스팅용)
+       - 오늘 ~ +15일: forecast API (start_date=end_date=선택 날짜)
+       - 과거 92일 이내: forecast past_days 우선 조회 → 실패 시 archive API
+       - 그보다 오래된 과거: archive API → 실패 시 forecast past_days → 안내 문구
+       - 15분 인메모리 + sessionStorage 캐시, fresh=true는 캐시 건너뜀
+     ========================================================= */
+  var WX_FORECAST_DAYS = 16;            // 오늘 ~ +15일
+  var WX_PAST_LIMIT_DAYS = 365;         // 1년 전까지 기록 조회
+  var WX_ARCHIVE_RECENT_FALLBACK = 92;  // forecast past_days 최대치
+  var WX_CACHE_TTL_MS = 15 * 60 * 1000;
+  var WX_CACHE_KEY = 'camp_wx_cache_v1';
+  var WX_FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
+  var WX_ARCHIVE_URL = 'https://archive-api.open-meteo.com/v1/archive';
+  var WX_DAILY_FIELDS = 'weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,sunrise,sunset';
+  var WX_DAILY_FIELDS_ARCHIVE = 'weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,precipitation_sum,wind_speed_10m_max,sunrise,sunset';
+  var WX_CURRENT_FIELDS = 'temperature_2m,apparent_temperature,weather_code,wind_speed_10m';
+  var wxCache = {};
+
+  function kstShiftedDate() { return new Date(Date.now() + 9 * 3600 * 1000); }
+  function kstTodayISO() {
+    var d = kstShiftedDate();
+    return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+  }
+  function kstFetchedAt() {
+    var d = kstShiftedDate();
+    return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()) + ' ' +
+      pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
+  }
+  function isoDiffDays(fromISO, toISO) {
+    return Math.round((parseISO(toISO).getTime() - parseISO(fromISO).getTime()) / 86400000);
+  }
+  function wxNum(v) {
+    if (v == null || v === '') return null;
+    var f = Number(v);
+    if (isNaN(f) || !isFinite(f)) return null;
+    return Math.round(f * 10) / 10;
+  }
+  function wxInt(v) {
+    if (v == null || v === '') return null;
+    var n = parseInt(v, 10);
+    return isNaN(n) ? null : n;
+  }
+  function wxHhmm(v) {
+    if (typeof v !== 'string' || !v) return null;
+    if (v.indexOf('T') !== -1) return v.split('T')[1].slice(0, 5);
+    return v.slice(0, 5);
+  }
+  function wxLoc(data) {
+    if (!data || typeof data !== 'object') return null;
+    return {
+      lat: data.latitude == null ? null : data.latitude,
+      lon: data.longitude == null ? null : data.longitude,
+      elevation: data.elevation == null ? null : data.elevation
+    };
+  }
+  function wxParseDay(data, targetISO) {
+    if (!data || typeof data !== 'object') return null;
+    var daily = data.daily || {};
+    var times = daily.time || [];
+    var idx = -1;
+    for (var i = 0; i < times.length; i++) {
+      if (String(times[i]).slice(0, 10) === targetISO) { idx = i; break; }
+    }
+    if (idx < 0) return null;
+    function pick(key) {
+      var arr = daily[key];
+      return (Object.prototype.toString.call(arr) === '[object Array]' && idx < arr.length) ? arr[idx] : null;
+    }
+    return {
+      weather_code: wxInt(pick('weather_code')),
+      t_max: wxNum(pick('temperature_2m_max')),
+      t_min: wxNum(pick('temperature_2m_min')),
+      apparent_max: wxNum(pick('apparent_temperature_max')),
+      apparent_min: wxNum(pick('apparent_temperature_min')),
+      precip_prob: wxNum(pick('precipitation_probability_max')),
+      precip_sum: wxNum(pick('precipitation_sum')),
+      wind_max: wxNum(pick('wind_speed_10m_max')),
+      sunrise: wxHhmm(pick('sunrise')),
+      sunset: wxHhmm(pick('sunset'))
+    };
+  }
+  function wxParseCurrent(data) {
+    var cur = (data && data.current) || null;
+    if (!cur || cur.temperature_2m == null) return null;
+    return {
+      time: cur.time || null,
+      temperature: wxNum(cur.temperature_2m),
+      apparent: wxNum(cur.apparent_temperature),
+      weather_code: wxInt(cur.weather_code),
+      wind_speed: wxNum(cur.wind_speed_10m)
+    };
+  }
+  function wxBuildUrl(base, params) {
+    var parts = [];
+    for (var k in params) {
+      if (Object.prototype.hasOwnProperty.call(params, k) && params[k] != null) {
+        parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(params[k]));
+      }
+    }
+    return base + '?' + parts.join('&');
+  }
+  function wxGetJSON(url) {
+    var opts = { cache: 'no-store', headers: { 'Accept': 'application/json' } };
+    var timer = null;
+    if (typeof AbortController !== 'undefined') {
+      var ctrl = new AbortController();
+      opts.signal = ctrl.signal;
+      timer = window.setTimeout(function () { try { ctrl.abort(); } catch (e) { } }, 9000);
+    }
+    return fetch(url, opts).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (json) {
+        if (timer) window.clearTimeout(timer);
+        if (!res.ok || !json || json.error) return null;
+        return json;
+      });
+    }, function () {
+      if (timer) window.clearTimeout(timer);
+      return null;
+    });
+  }
+
+  function wxCacheLoad() {
+    try {
+      var raw = SS.get(WX_CACHE_KEY);
+      var obj = raw ? JSON.parse(raw) : null;
+      if (obj && typeof obj === 'object') wxCache = obj;
+    } catch (e) { wxCache = {}; }
+  }
+  function wxCachePut(key, payload) {
+    wxCache[key] = { fetchedAt: Date.now(), payload: payload };
+    var keepAfter = Date.now() - 3600000;
+    var slim = {};
+    for (var k in wxCache) {
+      if (Object.prototype.hasOwnProperty.call(wxCache, k) && wxCache[k] && wxCache[k].fetchedAt >= keepAfter) slim[k] = wxCache[k];
+    }
+    wxCache = slim;
+    try { SS.set(WX_CACHE_KEY, JSON.stringify(wxCache)); } catch (e) { }
+  }
+  function wxWithFlags(payload, flags) {
+    var out = {};
+    for (var k in payload) if (Object.prototype.hasOwnProperty.call(payload, k)) out[k] = payload[k];
+    for (var f in flags) if (Object.prototype.hasOwnProperty.call(flags, f)) out[f] = flags[f];
+    return out;
+  }
+
+  function wxFetchOpenMeteo(lat, lon, targetISO, delta) {
+    var base = {
+      ok: true,
+      code: 'ok',
+      date: targetISO,
+      is_today: delta === 0,
+      is_past: delta < 0,
+      fetched_at: kstFetchedAt()
+    };
+    function finish(data, daily, source, sourceLabel, withCurrent) {
+      return wxWithFlags(base, {
+        source: source,
+        source_label: sourceLabel,
+        location: wxLoc(data),
+        daily: daily,
+        current: withCurrent ? wxParseCurrent(data) : null
+      });
+    }
+    function tryForecastPast(back) {
+      var params = {
+        latitude: lat,
+        longitude: lon,
+        timezone: 'Asia/Seoul',
+        wind_speed_unit: 'ms',
+        past_days: back,
+        forecast_days: 1,
+        daily: WX_DAILY_FIELDS
+      };
+      return wxGetJSON(wxBuildUrl(WX_FORECAST_URL, params)).then(function (data) {
+        var daily = wxParseDay(data, targetISO);
+        if (!daily || daily.t_max == null) return null;
+        return finish(data, daily, 'forecast_past', 'Open-Meteo 재분석(최근)', false);
+      });
+    }
+    function tryArchive() {
+      var params = {
+        latitude: lat,
+        longitude: lon,
+        timezone: 'Asia/Seoul',
+        wind_speed_unit: 'ms',
+        start_date: targetISO,
+        end_date: targetISO,
+        daily: WX_DAILY_FIELDS_ARCHIVE
+      };
+      return wxGetJSON(wxBuildUrl(WX_ARCHIVE_URL, params)).then(function (data) {
+        var daily = wxParseDay(data, targetISO);
+        if (!daily || daily.t_max == null) return null;
+        return finish(data, daily, 'archive', 'Open-Meteo 실제 기록', false);
+      });
+    }
+
+    if (delta >= 0) {
+      // 오늘 ~ +15일: forecast API (오늘이면 현재 날씨도 함께)
+      var params = {
+        latitude: lat,
+        longitude: lon,
+        timezone: 'Asia/Seoul',
+        wind_speed_unit: 'ms',
+        daily: WX_DAILY_FIELDS,
+        start_date: targetISO,
+        end_date: targetISO
+      };
+      if (delta === 0) params.current = WX_CURRENT_FIELDS;
+      return wxGetJSON(wxBuildUrl(WX_FORECAST_URL, params)).then(function (data) {
+        var daily = wxParseDay(data, targetISO);
+        if (!daily || daily.t_max == null) return { payload: null, error: '예보 데이터를 읽지 못했어요.' };
+        return { payload: finish(data, daily, 'forecast', 'Open-Meteo 예보', delta === 0), error: null };
+      });
+    }
+
+    // 과거 날짜: 최근 92일은 forecast past_days 먼저, 그보다 오래된 날짜는 archive 먼저
+    var ago = -delta;
+    var forecastFirst = ago <= WX_ARCHIVE_RECENT_FALLBACK;
+    return (forecastFirst ? tryForecastPast(ago) : tryArchive()).then(function (first) {
+      if (first) return { payload: first, error: null };
+      return (forecastFirst ? tryArchive() : tryForecastPast(Math.min(ago, WX_ARCHIVE_RECENT_FALLBACK))).then(function (second) {
+        if (second) return { payload: second, error: null };
+        return { payload: null, error: '그 날짜의 날씨 기록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.' };
+      });
+    });
+  }
+
+  function fetchWeather(fresh) {
+    var spot = findSpot(state.wxSpotId) || SPOTS[0];
+    if (!spot) return;
+    var key = spot.id + '|' + state.wxDate;
+    if (!fresh && state.wxData && state.wxKey === key && state.wxData.ok) {
+      renderWeather();
+      return;
+    }
+    var seq = ++state.wxSeq;
+    state.wxLoading = true;
+    state.wxError = null;
+    if (state.wxKey !== key) state.wxData = null;
+    renderWeather();
+
+    var today = kstTodayISO();
+    var delta = isoDiffDays(today, state.wxDate);
+    var minISO = addDays(today, -WX_PAST_LIMIT_DAYS);
+    var maxISO = addDays(today, WX_FORECAST_DAYS - 1);
+    var rangeInfo = { today: today, min_date: minISO, max_date: maxISO };
+
+    function show(data) {
+      if (seq !== state.wxSeq) return;
+      state.wxLoading = false;
+      state.wxData = data;
+      state.wxKey = key;
+      state.wxFetchedAt = Date.now();
+      state.wxError = null;
+      renderWeather();
+    }
+    function fail(code, message) {
+      return wxWithFlags({ ok: false, code: code, message: message }, rangeInfo);
+    }
+
+    if (delta >= WX_FORECAST_DAYS) {
+      show(fail('out_of_range', '날씨 예보는 오늘부터 ' + (WX_FORECAST_DAYS - 1) + '일 뒤(' + maxISO + ')까지 볼 수 있어요.'));
+      return;
+    }
+    if (delta < -WX_PAST_LIMIT_DAYS) {
+      show(fail('out_of_range', '날씨 기록은 1년 전까지 조회할 수 있어요.'));
+      return;
+    }
+
+    var cacheKey = Number(spot.lat).toFixed(3) + ',' + Number(spot.lon).toFixed(3) + ',' + state.wxDate;
+    var cached = wxCache[cacheKey] && wxCache[cacheKey].payload ? wxCache[cacheKey] : null;
+
+    if (cached && !fresh && (Date.now() - cached.fetchedAt) < WX_CACHE_TTL_MS) {
+      show(wxWithFlags(cached.payload, { cached: true }));
+      return;
+    }
+
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      if (cached) {
+        show(wxWithFlags(cached.payload, { cached: true, stale: true, message: '오프라인 상태라 이전에 받아 둔 정보를 보여드려요.' }));
+      } else {
+        show(fail('offline', '오프라인 상태예요. 인터넷에 연결되면 날씨를 다시 불러올 수 있어요.'));
+      }
+      return;
+    }
+
+    wxFetchOpenMeteo(Number(spot.lat), Number(spot.lon), state.wxDate, delta).then(function (r) {
+      if (seq !== state.wxSeq) return;
+      if (!r || !r.payload) {
+        if (cached) {
+          show(wxWithFlags(cached.payload, { cached: true, stale: true, message: '지금 최신 날씨를 받지 못해 이전에 받아 둔 정보를 보여드려요.' }));
+          return;
+        }
+        show(fail('upstream_error', (r && r.error) || '날씨 정보를 지금 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'));
+        return;
+      }
+      wxCachePut(cacheKey, r.payload);
+      show(wxWithFlags(r.payload, { cached: false }));
+    }).catch(function () {
+      if (seq !== state.wxSeq) return;
+      if (cached) {
+        show(wxWithFlags(cached.payload, { cached: true, stale: true, message: '지금 최신 날씨를 받지 못해 이전에 받아 둔 정보를 보여드려요.' }));
+        return;
+      }
+      show(fail('upstream_error', '날씨 정보를 지금 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'));
+    });
+  }
+
+  wxSpot.addEventListener('change', function () {
+    state.wxSpotId = wxSpot.value;
+    SS.set('camp_wx_spot', state.wxSpotId);
+    fetchWeather(false);
+  });
+  wxDate.addEventListener('change', function () {
+    state.wxDate = wxDate.value || todayISO();
+    clampWxDate();
+    SS.set('camp_wx_date', state.wxDate);
+    fetchWeather(false);
+  });
+  wxQuick.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-offset]');
+    if (!btn) return;
+    state.wxDate = addDays(todayISO(), Number(btn.getAttribute('data-offset')));
+    clampWxDate();
+    SS.set('camp_wx_date', state.wxDate);
+    fetchWeather(false);
+  });
+  wxRefresh.addEventListener('click', function () { fetchWeather(true); });
+  wxContent.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-wx-act]');
+    if (!btn) return;
+    var act = btn.getAttribute('data-wx-act');
+    if (act === 'retry') fetchWeather(true);
+    else if (act === 'today') {
+      state.wxDate = todayISO();
+      clampWxDate();
+      SS.set('camp_wx_date', state.wxDate);
+      fetchWeather(false);
+    }
+  });
+  window.addEventListener('online', function () {
+    if (state.tab === 'weather' && (state.wxError || (state.wxData && !state.wxData.ok))) fetchWeather(true);
+  });
+
+  /* =========================================================
+     3) 내 스팟 기록장
+     ========================================================= */
+  var noteAddBtn = $('noteAddBtn');
+  var noteFormWrap = $('noteFormWrap');
+  var noteFormTitle = $('noteFormTitle');
+  var noteList = $('noteList');
+  var noteEmpty = $('noteEmpty');
+  var notesCount = $('notesCount');
+  var nfName = $('nfName');
+  var nfRegion = $('nfRegion');
+  var nfAddr = $('nfAddr');
+  var nfMemo = $('nfMemo');
+  var nfStars = $('nfStars');
+  var nfRatingText = $('nfRatingText');
+  var nfRevisit = $('nfRevisit');
+  var nfError = $('nfError');
+  var nfSave = $('nfSave');
+  var nfCancel = $('nfCancel');
+  var noteToggles = Array.prototype.slice.call(document.querySelectorAll('#noteForm [data-note-toggle]'));
+  var starBtns = Array.prototype.slice.call(nfStars.querySelectorAll('.star-btn'));
+
+  function loadNotes() {
+    var list = [];
+    LS.keys(SPOT_PREFIX).forEach(function (k) {
+      var raw = LS.get(k);
+      if (!raw) return;
+      try {
+        var o = JSON.parse(raw);
+        if (o && o.id) list.push(o);
+      } catch (e) { }
+    });
+    list.sort(function (a, b) { return (b.updated_at || b.created_at || 0) - (a.updated_at || a.created_at || 0); });
+    return list;
+  }
+  function saveNote(note) { LS.set(SPOT_PREFIX + note.id, JSON.stringify(note)); }
+
+  function updateNoteBadge() {
+    var n = loadNotes().length;
+    notesCount.hidden = n === 0;
+    notesCount.textContent = n > 99 ? '99+' : String(n);
+  }
+
+  function blankNoteForm() {
+    return { name: '', region: '', addr: '', car: false, tent: false, cook: false, toilet: false, electric: false, rating: 0, revisit: false, memo: '' };
+  }
+
+  function syncNoteFormControls() {
+    var f = state.noteForm || blankNoteForm();
+    noteToggles.forEach(function (b) {
+      b.setAttribute('aria-pressed', f[b.getAttribute('data-note-toggle')] ? 'true' : 'false');
+    });
+    starBtns.forEach(function (b) {
+      var n = Number(b.getAttribute('data-star'));
+      b.classList.toggle('is-on', n <= f.rating);
+      b.setAttribute('aria-pressed', n === f.rating ? 'true' : 'false');
+    });
+    nfRevisit.setAttribute('aria-pressed', f.revisit ? 'true' : 'false');
+    nfRatingText.textContent = f.rating ? f.rating + '점' : '아직 선택 안 함';
+  }
+
+  function openNoteForm(id) {
+    nfError.hidden = true;
+    if (id) {
+      var raw = LS.get(SPOT_PREFIX + id);
+      if (!raw) return;
+      var o;
+      try { o = JSON.parse(raw); } catch (e) { return; }
+      state.noteEditing = id;
+      state.noteForm = {
+        name: o.name || '', region: o.region || '', addr: o.addr || '',
+        car: !!o.car, tent: !!o.tent, cook: !!o.cook, toilet: !!o.toilet, electric: !!o.electric,
+        rating: Number(o.rating) || 0, revisit: !!o.revisit, memo: o.memo || ''
+      };
+      noteFormTitle.textContent = '스팟 수정';
+    } else {
+      state.noteEditing = '__new__';
+      state.noteForm = blankNoteForm();
+      noteFormTitle.textContent = '새 스팟 기록';
+    }
+    nfName.value = state.noteForm.name;
+    nfRegion.value = state.noteForm.region;
+    nfAddr.value = state.noteForm.addr;
+    nfMemo.value = state.noteForm.memo;
+    syncNoteFormControls();
+    noteFormWrap.hidden = false;
+    noteAddBtn.hidden = true;
+    try { noteFormWrap.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { noteFormWrap.scrollIntoView(); }
+  }
+
+  function closeNoteForm() {
+    noteFormWrap.hidden = true;
+    noteAddBtn.hidden = false;
+    state.noteEditing = null;
+    state.noteForm = null;
+    nfError.hidden = true;
+  }
+
+  function saveNoteFromForm() {
+    var f = state.noteForm;
+    if (!f) return;
+    f.name = nfName.value.trim();
+    f.region = nfRegion.value.trim();
+    f.addr = nfAddr.value.trim();
+    f.memo = nfMemo.value.trim();
+    if (!f.name) {
+      nfError.textContent = '장소명을 입력해 주세요.';
+      nfError.hidden = false;
+      try { nfName.focus(); } catch (e) { }
+      return;
+    }
+    var now = Date.now();
+    var isNew = !state.noteEditing || state.noteEditing === '__new__';
+    var note;
+    if (isNew) {
+      note = { id: newId('s_'), created_at: now, updated_at: now, copied_from: null };
+    } else {
+      var prev = {};
+      try { prev = JSON.parse(LS.get(SPOT_PREFIX + state.noteEditing) || '{}') || {}; } catch (e) { prev = {}; }
+      note = { id: state.noteEditing, created_at: prev.created_at || now, updated_at: now, copied_from: prev.copied_from || null };
+    }
+    note.name = f.name; note.region = f.region; note.addr = f.addr;
+    note.car = !!f.car; note.tent = !!f.tent; note.cook = !!f.cook; note.toilet = !!f.toilet; note.electric = !!f.electric;
+    note.rating = Number(f.rating) || 0; note.revisit = !!f.revisit; note.memo = f.memo;
+    saveNote(note);
+    closeNoteForm();
+    renderNotes();
+    toast(isNew ? '기록장에 저장했어요' : '기록을 수정했어요');
+  }
+
+  function starsHtml(n) {
+    var s = '';
+    for (var i = 1; i <= 5; i++) s += '<span class="star-char' + (i <= n ? ' on' : '') + '" aria-hidden="true">★</span>';
+    return '<span class="stars-display" role="img" aria-label="별점 ' + n + '점 (5점 만점)">' + s + '</span>';
+  }
+
+  function noteBadge(label, on) {
+    return badgeHtml(label, on ? 'on' : 'off');
+  }
+
+  function noteCardHtml(n) {
+    var addr = n.addr ? String(n.addr).trim() : '';
+    var addrHtml = '';
+    if (addr) {
+      var isUrl = /^https?:\/\//i.test(addr);
+      var href = isUrl ? addr : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addr);
+      addrHtml = '<p class="note-addr">' + esc(isUrl ? '지도 링크 저장됨' : addr) + '</p>' +
+        '<p class="note-links"><a class="link" href="' + esc(href) + '" target="_blank" rel="noopener">' + (isUrl ? '지도 링크 열기 ↗' : '지도에서 찾기 ↗') + '</a></p>';
+    }
+    var meta = (n.rating ? starsHtml(n.rating) : '<span class="note-unrated">별점 없음</span>') +
+      (n.revisit ? badgeHtml('또 가고 싶어요', 'on') : '');
+    var memoTxt = n.memo ? '<p class="note-memo">' + esc(n.memo) + '</p>' : '';
+    var confirming = state.noteConfirmId === n.id;
+    var confirm = confirming ? (
+      '<div class="inline-confirm" role="alert">' +
+        '<span>이 기록을 삭제할까요?</span>' +
+        '<button type="button" class="btn btn-sm btn-danger-solid" data-note-act="confirm-del" data-id="' + esc(n.id) + '">삭제</button>' +
+        '<button type="button" class="btn btn-sm btn-ghost" data-note-act="cancel-del" data-id="' + esc(n.id) + '">취소</button>' +
+      '</div>'
+    ) : '';
+    var actions = confirming ? '' : (
+      '<div class="note-actions">' +
+        '<button type="button" class="btn btn-sm btn-ghost" data-note-act="edit" data-id="' + esc(n.id) + '">수정</button>' +
+        '<button type="button" class="btn btn-sm btn-ghost btn-outline-danger" data-note-act="del" data-id="' + esc(n.id) + '">삭제</button>' +
+      '</div>'
+    );
+    return '<article class="note-card card" data-note-id="' + esc(n.id) + '">' +
+      '<div class="note-head">' +
+        '<h3 class="note-name">' + esc(n.name) + '</h3>' +
+        (n.region ? '<span class="spot-region">' + esc(n.region) + '</span>' : '') +
+      '</div>' +
+      addrHtml +
+      '<div class="note-meta-row">' + meta + '</div>' +
+      '<div class="badges">' + noteBadge('차박', !!n.car) + noteBadge('텐트', !!n.tent) + noteBadge('취사', !!n.cook) + noteBadge('화장실', !!n.toilet) + noteBadge('전기', !!n.electric) + '</div>' +
+      memoTxt +
+      confirm +
+      actions +
+    '</article>';
+  }
+
+  function renderNotes() {
+    var list = loadNotes();
+    noteList.innerHTML = list.map(noteCardHtml).join('');
+    noteEmpty.hidden = list.length > 0;
+    updateNoteBadge();
+  }
+
+  function copySpotToNote(spot) {
+    var now = Date.now();
+    var note = {
+      id: newId('s_'),
+      name: spot.name,
+      region: spot.region || '',
+      addr: spot.map_url || '',
+      car: !!spot.car, tent: !!spot.tent,
+      cook: spot.cook_level !== 'no',
+      toilet: !!spot.toilet_ok,
+      electric: !!spot.electric_ok,
+      rating: 0, revisit: false,
+      memo: [spot.free, spot.note].filter(Boolean).join(' · '),
+      created_at: now, updated_at: now, copied_from: spot.id
+    };
+    saveNote(note);
+    renderNotes();
+    toast('내 기록장에 복사했어요', '기록장 보기', function () { switchTab('notes'); });
+  }
+
+  noteAddBtn.addEventListener('click', function () { openNoteForm(null); });
+  nfCancel.addEventListener('click', closeNoteForm);
+  nfSave.addEventListener('click', saveNoteFromForm);
+  noteToggles.forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (!state.noteForm) state.noteForm = blankNoteForm();
+      var key = b.getAttribute('data-note-toggle');
+      state.noteForm[key] = !state.noteForm[key];
+      syncNoteFormControls();
+    });
+  });
+  starBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (!state.noteForm) state.noteForm = blankNoteForm();
+      var n = Number(b.getAttribute('data-star'));
+      state.noteForm.rating = state.noteForm.rating === n ? 0 : n;
+      syncNoteFormControls();
+    });
+  });
+  nfRevisit.addEventListener('click', function () {
+    if (!state.noteForm) state.noteForm = blankNoteForm();
+    state.noteForm.revisit = !state.noteForm.revisit;
+    syncNoteFormControls();
+  });
+  noteList.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-note-act]');
+    if (!btn) return;
+    var act = btn.getAttribute('data-note-act');
+    var id = btn.getAttribute('data-id');
+    if (act === 'edit') {
+      openNoteForm(id);
+    } else if (act === 'del') {
+      state.noteConfirmId = id;
+      renderNotes();
+    } else if (act === 'cancel-del') {
+      state.noteConfirmId = null;
+      renderNotes();
+    } else if (act === 'confirm-del') {
+      LS.remove(SPOT_PREFIX + id);
+      state.noteConfirmId = null;
+      if (state.noteEditing === id) closeNoteForm();
+      renderNotes();
+      toast('기록을 삭제했어요');
+    }
+  });
+
+  /* =========================================================
+     4) 장비 체크리스트
+     ========================================================= */
+  var GEAR_CATS = [
+    { key: 'shelter', name: '쉼터·침구' },
+    { key: 'cook', name: '취사·식기' },
+    { key: 'power', name: '조명·전기' },
+    { key: 'safety', name: '동계·안전' },
+    { key: 'etiquette', name: '노지·에티켓' }
+  ];
+  var DEFAULT_GEAR = [
+    { id: 'g01', cat: 'shelter', name: '텐트 (본체·폴대·스테이크)' },
+    { id: 'g02', cat: 'shelter', name: '팩·해머' },
+    { id: 'g03', cat: 'shelter', name: '타프·로프' },
+    { id: 'g04', cat: 'shelter', name: '침낭 (동계용 한계온도 확인)' },
+    { id: 'g05', cat: 'shelter', name: '에어매트·캠핑 매트' },
+    { id: 'g06', cat: 'shelter', name: '베개·담요' },
+
+    { id: 'g07', cat: 'cook', name: '버너·부탄가스 (여분 가스)' },
+    { id: 'g08', cat: 'cook', name: '코펠·프라이팬' },
+    { id: 'g09', cat: 'cook', name: '식기·수저·컵' },
+    { id: 'g10', cat: 'cook', name: '식수 (생수 대용량)' },
+    { id: 'g11', cat: 'cook', name: '식재료·간식' },
+    { id: 'g12', cat: 'cook', name: '세제·수세미·행주' },
+
+    { id: 'g13', cat: 'power', name: '랜턴·예비 건전지' },
+    { id: 'g14', cat: 'power', name: '헤드랜턴·손전등' },
+    { id: 'g15', cat: 'power', name: '보조배터리·충전 케이블' },
+    { id: 'g16', cat: 'power', name: '파워뱅크·캠핑 전원' },
+    { id: 'g17', cat: 'power', name: '모기향·모기퇴치기' },
+    { id: 'g18', cat: 'power', name: '차량용 충전기·시거잭 어댑터' },
+
+    { id: 'g19', cat: 'safety', name: '핫팩 (손·발·허리)' },
+    { id: 'g20', cat: 'safety', name: '방한 장갑·비니·목도리' },
+    { id: 'g21', cat: 'safety', name: '아이젠·방수 장화' },
+    { id: 'g22', cat: 'safety', name: '일산화탄소 경보기' },
+    { id: 'g23', cat: 'safety', name: '소화기·소화 담요' },
+    { id: 'g24', cat: 'safety', name: '구급약·상비약' },
+
+    { id: 'g25', cat: 'etiquette', name: '쓰레기봉투 (대형·소분용)' },
+    { id: 'g26', cat: 'etiquette', name: '화로대·불받침 (재받이)' },
+    { id: 'g27', cat: 'etiquette', name: '장작·숯·토치' },
+    { id: 'g28', cat: 'etiquette', name: '간이화장실·휴지·삽' },
+    { id: 'g29', cat: 'etiquette', name: '오수통·설거지물 처리 용기' },
+    { id: 'g30', cat: 'etiquette', name: '출발 전 확인: 안내판·야영 금지 구역' }
+  ];
+  var defaultGearIds = {};
+  DEFAULT_GEAR.forEach(function (g) { defaultGearIds[g.id] = true; });
+
+  var gearCount = $('gearCount');
+  var gearPct = $('gearPct');
+  var gearProgress = $('gearProgress');
+  var gearBar = $('gearBar');
+  var gearDone = $('gearDone');
+  var gearGroups = $('gearGroups');
+  var gearResetBtn = $('gearResetBtn');
+  var gearResetConfirm = $('gearResetConfirm');
+  var gearResetYes = $('gearResetYes');
+  var gearResetNo = $('gearResetNo');
+  var gaCat = $('gaCat');
+  var gaName = $('gaName');
+  var gaAdd = $('gaAdd');
+
+  function loadGearState() {
+    var defaults = DEFAULT_GEAR.map(function (g) {
+      var checked = false;
+      var raw = LS.get(GEAR_PREFIX + g.id);
+      if (raw) {
+        try { var o = JSON.parse(raw); checked = !!(o && o.checked); }
+        catch (e) { checked = raw === '1'; }
+      }
+      return { id: g.id, cat: g.cat, name: g.name, checked: checked, custom: false };
+    });
+    var customs = [];
+    LS.keys(GEAR_PREFIX).forEach(function (k) {
+      var id = k.slice(GEAR_PREFIX.length);
+      if (defaultGearIds[id]) return;
+      var raw = LS.get(k);
+      if (!raw) return;
+      try {
+        var o = JSON.parse(raw);
+        if (o && o.name) {
+          customs.push({ id: id, name: o.name, cat: o.cat || 'etiquette', checked: !!o.checked, custom: true, created: o.created || 0 });
+        }
+      } catch (e) { }
+    });
+    customs.sort(function (a, b) { return (a.created || 0) - (b.created || 0); });
+    return { defaults: defaults, customs: customs };
+  }
+
+  function setGearChecked(item, checked) {
+    var key = GEAR_PREFIX + item.id;
+    if (item.custom) {
+      LS.set(key, JSON.stringify({ name: item.name, cat: item.cat, checked: checked, custom: true, created: item.created || Date.now() }));
+    } else if (checked) {
+      LS.set(key, JSON.stringify({ checked: true }));
+    } else {
+      LS.remove(key);
+    }
+  }
+
+  function gearItemHtml(g) {
+    var confirming = state.gearConfirmId === g.id;
+    var confirm = confirming ? (
+      '<div class="inline-confirm" role="alert">' +
+        '<span>‘' + esc(g.name) + '’을(를) 삭제할까요?</span>' +
+        '<button type="button" class="btn btn-sm btn-danger-solid" data-gear-act="confirm-del" data-gear="' + esc(g.id) + '">삭제</button>' +
+        '<button type="button" class="btn btn-sm btn-ghost" data-gear-act="cancel-del" data-gear="' + esc(g.id) + '">취소</button>' +
+      '</div>'
+    ) : '';
+    return '<div class="gear-item" data-gear-item="' + esc(g.id) + '">' +
+      '<div class="gear-row' + (g.checked ? ' is-checked' : '') + '">' +
+        '<button type="button" class="gear-toggle" role="checkbox" aria-checked="' + (g.checked ? 'true' : 'false') + '" data-gear-act="toggle" data-gear="' + esc(g.id) + '">' +
+          '<span class="checkbox" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>' +
+          '<span class="gear-name">' + esc(g.name) + '</span>' +
+          (g.custom ? '<span class="gear-tag">내 장비</span>' : '') +
+        '</button>' +
+        (g.custom ? '<button type="button" class="icon-btn" data-gear-act="del" data-gear="' + esc(g.id) + '" aria-label="' + esc(g.name) + ' 삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.5h5V7M7 7l.8 12.5h8.4L17 7M10.3 11v5M13.7 11v5"/></svg></button>' : '') +
+      '</div>' +
+      confirm +
+    '</div>';
+  }
+
+  function renderGear() {
+    var st = loadGearState();
+    var defaults = st.defaults, customs = st.customs;
+    var total = defaults.length + customs.length;
+    var checked = 0;
+    defaults.forEach(function (g) { if (g.checked) checked++; });
+    customs.forEach(function (g) { if (g.checked) checked++; });
+    var pct = total ? Math.round(checked / total * 100) : 0;
+
+    gearCount.textContent = checked + ' / ' + total + '개 체크';
+    gearPct.textContent = pct + '%';
+    gearBar.style.width = pct + '%';
+    gearProgress.setAttribute('aria-valuenow', String(pct));
+    gearDone.hidden = !(total > 0 && checked === total);
+
+    var html = '';
+    GEAR_CATS.forEach(function (cat) {
+      var items = defaults.filter(function (g) { return g.cat === cat.key; })
+        .concat(customs.filter(function (g) { return g.cat === cat.key; }));
+      if (!items.length) return;
+      var c = items.filter(function (g) { return g.checked; }).length;
+      html += '<section class="gear-group">' +
+        '<h3>' + esc(cat.name) + ' <span>' + c + ' / ' + items.length + '</span></h3>' +
+        '<div class="gear-list">' + items.map(gearItemHtml).join('') + '</div>' +
+      '</section>';
+    });
+    gearGroups.innerHTML = html;
+    gearResetConfirm.hidden = !state.gearResetConfirm;
+    return { checked: checked, total: total };
+  }
+
+  function resetGearChecks() {
+    LS.keys(GEAR_PREFIX).forEach(function (k) {
+      var raw = LS.get(k);
+      if (!raw) return;
+      try {
+        var o = JSON.parse(raw);
+        if (o && o.custom) {
+          o.checked = false;
+          LS.set(k, JSON.stringify(o));
+        } else {
+          LS.remove(k);
+        }
+      } catch (e) { LS.remove(k); }
+    });
+  }
+
+  gearGroups.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-gear-act]');
+    if (!btn) return;
+    var id = btn.getAttribute('data-gear');
+    var act = btn.getAttribute('data-gear-act');
+    var st = loadGearState();
+    var item = null;
+    st.defaults.concat(st.customs).forEach(function (g) { if (g.id === id) item = g; });
+    if (act === 'toggle' && item) {
+      var wasChecked = item.checked;
+      setGearChecked(item, !item.checked);
+      var res = renderGear();
+      if (!wasChecked && res.total > 0 && res.checked === res.total) toast('모든 장비를 챙겼어요! 안전한 캠핑 되세요');
+      try {
+        var again = gearGroups.querySelector('[data-gear-act="toggle"][data-gear="' + id + '"]');
+        if (again) again.focus({ preventScroll: true });
+      } catch (err) { }
+    } else if (act === 'del' && item && item.custom) {
+      state.gearConfirmId = id;
+      renderGear();
+    } else if (act === 'cancel-del') {
+      state.gearConfirmId = null;
+      renderGear();
+    } else if (act === 'confirm-del' && item && item.custom) {
+      LS.remove(GEAR_PREFIX + id);
+      state.gearConfirmId = null;
+      renderGear();
+      toast('장비를 삭제했어요');
+    }
+  });
+
+  gearResetBtn.addEventListener('click', function () {
+    state.gearResetConfirm = true;
+    gearResetConfirm.hidden = false;
+    try { gearResetConfirm.scrollIntoView({ block: 'nearest' }); } catch (e) { }
+  });
+  gearResetNo.addEventListener('click', function () {
+    state.gearResetConfirm = false;
+    gearResetConfirm.hidden = true;
+  });
+  gearResetYes.addEventListener('click', function () {
+    resetGearChecks();
+    state.gearResetConfirm = false;
+    renderGear();
+    toast('체크를 모두 풀었어요. 새 캠핑을 시작해요!');
+  });
+
+  function addGear() {
+    var name = gaName.value.trim();
+    if (!name) { toast('장비 이름을 입력해 주세요'); try { gaName.focus(); } catch (e) { } return; }
+    var cat = gaCat.value;
+    var validCat = GEAR_CATS.some(function (c) { return c.key === cat; });
+    if (!validCat) cat = 'etiquette';
+    var id = newId('gc_');
+    LS.set(GEAR_PREFIX + id, JSON.stringify({ name: name, cat: cat, checked: false, custom: true, created: Date.now() }));
+    gaName.value = '';
+    renderGear();
+    toast('장비를 추가했어요');
+  }
+  gaAdd.addEventListener('click', addGear);
+  gaName.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); addGear(); }
+  });
+
+  /* =========================================================
+     PWA: 앱 설치 · 공유 링크 · 서비스워커
+     ========================================================= */
+  var deferredPrompt = null;
+  var installBtn = $('installBtn');
+  var shareBtn = $('shareBtn');
+  var installSheet = $('installSheet');
+  var sheetInstallNow = $('sheetInstallNow');
+  var sheetCloseBtn = $('sheetClose');
+
+  function isStandalone() {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  }
+  function markInstalled() {
+    if (!installBtn) return;
+    installBtn.textContent = '설치 완료 · 앱처럼 사용 중';
+    installBtn.classList.add('installed');
+  }
+  function selectOs(os) {
+    Array.prototype.forEach.call(document.querySelectorAll('.sheet-tab'), function (t) {
+      t.classList.toggle('active', t.getAttribute('data-os') === os);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.sheet-pane'), function (p) {
+      p.classList.toggle('active', p.getAttribute('data-os') === os);
+    });
+  }
+  function openInstallSheet() {
+    var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    selectOs(isIOS ? 'ios' : 'android');
+    sheetInstallNow.style.display = (deferredPrompt && !isIOS) ? 'inline-flex' : 'none';
+    installSheet.classList.add('show');
+  }
+  function closeInstallSheet() {
+    installSheet.classList.remove('show');
+  }
+  function runInstall() {
+    if (!deferredPrompt) { openInstallSheet(); return; }
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function (choice) {
+      if (choice && choice.outcome === 'accepted') markInstalled();
+      deferredPrompt = null;
+      sheetInstallNow.style.display = 'none';
+      closeInstallSheet();
+    });
+  }
+
+  if (isStandalone()) markInstalled();
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+  window.addEventListener('appinstalled', function () {
+    deferredPrompt = null;
+    markInstalled();
+    closeInstallSheet();
+    toast('홈 화면에 추가했어요!');
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.sheet-tab'), function (t) {
+    t.addEventListener('click', function () { selectOs(t.getAttribute('data-os')); });
+  });
+  installBtn.addEventListener('click', function () {
+    if (isStandalone()) { toast('이미 홈 화면 앱으로 열려 있어요'); return; }
+    if (deferredPrompt) runInstall(); else openInstallSheet();
+  });
+  sheetInstallNow.addEventListener('click', runInstall);
+  sheetCloseBtn.addEventListener('click', closeInstallSheet);
+  installSheet.addEventListener('click', function (e) {
+    if (e.target === installSheet) closeInstallSheet();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && installSheet.classList.contains('show')) closeInstallSheet();
+  });
+
+  function copyShareLink() {
+    var url = window.location.href.split('#')[0];
+    var done = function () { toast('공유 링크를 복사했어요!'); };
+    var fallback = function () {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = url;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, 99999);
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) { done(); } else { toast('링크를 길게 눌러 복사해 주세요: ' + url); }
+      } catch (err) {
+        toast('링크를 길게 눌러 복사해 주세요: ' + url);
+      }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      navigator.clipboard.writeText(url).then(done, fallback);
+    } else {
+      fallback();
+    }
+  }
+  shareBtn.addEventListener('click', copyShareLink);
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () { });
+    });
+  }
+
+  /* =========================================================
+     초기화
+     ========================================================= */
+  function init() {
+    wxCacheLoad();
+
+    // 장비 카테고리 셀렉트
+    gaCat.innerHTML = GEAR_CATS.map(function (c) {
+      return '<option value="' + esc(c.key) + '">' + esc(c.name) + '</option>';
+    }).join('');
+
+    // 저장된 보기 상태 (기기별 → sessionStorage)
+    var savedSpot = SS.get('camp_wx_spot');
+    if (savedSpot && findSpot(savedSpot)) state.wxSpotId = savedSpot;
+    var savedDate = SS.get('camp_wx_date');
+    if (savedDate) state.wxDate = savedDate;
+
+    renderRegionChips();
+    renderSpots();
+    populateWxSelect();
+    clampWxDate();
+    renderNotes();
+    renderGear();
+
+    var savedTab = SS.get('camp_tab');
+    var startTab = (savedTab === 'weather' || savedTab === 'notes' || savedTab === 'gear') ? savedTab : 'spots';
+    switchTab(startTab);
+
+    // 다른 기기/탭에서 저장값이 바뀌면 맞춰 갱신
+    window.addEventListener('storage', function (ev) {
+      var k = ev.key;
+      if (k === null || k.indexOf(SPOT_PREFIX) === 0) renderNotes();
+      if (k === null || k.indexOf(GEAR_PREFIX) === 0) renderGear();
+    });
+
+    // 앱 탭으로 돌아왔을 때 15분 넘은 날씨는 새로 불러오기
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible' && state.tab === 'weather' && state.wxData && (Date.now() - state.wxFetchedAt > 15 * 60 * 1000)) {
+        state.wxKey = '';
+        fetchWeather(false);
+      }
+    });
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
